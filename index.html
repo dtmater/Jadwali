@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جدولي Jadwali</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday patient tool, calm and friendly, clinical accuracy underneath
+   IDEA a pharmacy pill-organiser card that wraps around the patient's own day
+   PICTURE a live 24-hour day ring: sleep arc, meals, physio, wake; later carries the doses
+   COLOUR white ground, saffron band, cobalt for medicines, orange meals, red conflicts
+   TYPE Readex Pro display + IBM Plex Sans Arabic text (both carry Latin)
+   LAYOUT laptop: ring left sticky, wizard right; phone: title, ring, wizard */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#17140c,#f3efe4);--mute:light-dark(#5f5a4d,#b3ad9e);--card:light-dark(#ffffff,#1c1a17);--soft:light-dark(#faf7ee,#23211d);--line:light-dark(#e6e0cf,#36332c);--band:#ffd23f;--bandink:#1a1408;--med:light-dark(#2342c9,#8098ff);--meal:light-dark(#d9621b,#ff9a55);--phys:light-dark(#b0185a,#f0679c);--sleep:light-dark(#272a4a,#5a5f9e);--awake:light-dark(#ffe9a3,#4a3f16);--tea:light-dark(#7a4a1f,#d1a173);--dairy:light-dark(#4f93d6,#9cc7f0);--warn:light-dark(#c81e36,#ff7184);--ok:light-dark(#1d7a46,#5fd394)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.top{background:var(--band);color:var(--bandink);padding:22px max(5vw,16px) 0}
+.toprow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between;max-width:1240px;margin:auto}
+.brand h1{font-size:clamp(34px,6vw,50px)}
+.brand h1 span{font-size:.45em;font-weight:500;margin-inline-start:10px;opacity:.75}
+.brand p{margin:6px 0 0;max-width:60ch;font-size:16px}
+.lang{font:600 15px/1 inherit;font-family:inherit;background:var(--bandink);color:var(--band);border:0;border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer}
+.lang:focus-visible,button:focus-visible,input:focus-visible,label.opt:focus-within{outline:3px solid var(--med);outline-offset:2px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:18px auto 0;scrollbar-width:none}
+nav button{flex:none;font:500 15px/1 inherit;font-family:inherit;border:0;background:transparent;color:var(--bandink);padding:14px 16px;border-radius:12px 12px 0 0;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
+nav button:disabled{opacity:.55;cursor:default}
+nav small{font-size:12px;border:1px solid currentColor;border-radius:999px;padding:2px 8px}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.ringcol{position:sticky;top:16px}}
+.ringcol h2,.card h2{font-size:clamp(24px,3vw,32px)}
+.fig{position:relative;height:clamp(340px,42vw,460px);margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+.fig text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"IBM Plex Sans Arabic",sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.steps button{font:500 14px/1.2 inherit;font-family:inherit;border:0;background:none;color:var(--mute);padding:10px 2px 0;border-top:4px solid var(--line);cursor:pointer;min-height:44px;text-align:start}
+.steps button.done{border-color:var(--ink);color:var(--ink)}
+.steps button.on{border-color:var(--med);color:var(--med);font-weight:600}
+.step{display:none}
+.step.on{display:block}
+.step>p{color:var(--mute);margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px}
+.f label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.f input,.f select{width:100%;font:16px/1.3 inherit;font-family:inherit;color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+.chk{display:flex;gap:10px;align-items:center;margin:18px 0 10px;font-weight:500;min-height:44px}
+.chk input{width:26px;height:26px;accent-color:var(--med);flex:none}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:600;margin-bottom:10px;padding:0}
+.opts{display:grid;gap:10px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}
+label.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--soft);min-height:48px}
+label.opt input{margin-top:4px;width:20px;height:20px;accent-color:var(--med);flex:none}
+label.opt:has(input:checked){border-color:var(--med);background:color-mix(in srgb,var(--med) 9%,var(--card))}
+label.opt b{display:block;font-weight:600}
+label.opt span{font-size:14px;color:var(--mute)}
+.locked{display:flex;gap:12px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--mute);font-size:14px;margin-top:12px}
+.locked b{color:var(--ink);display:block;font-size:16px}
+.lock{flex:none;width:22px;height:22px;margin-top:2px}
+.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:22px}
+.t{background:var(--soft);border-radius:14px;padding:12px 14px}
+.t span{font-size:14px;color:var(--mute);display:block}
+.t b{font:700 clamp(24px,3.4vw,30px)/1.1 "Readex Pro",sans-serif;white-space:nowrap}
+.t small{font-size:14px;margin-inline-start:4px;font-weight:500}.t i{display:block;font-style:normal;font-size:12.5px;line-height:1.45;color:var(--mute);margin-top:6px}.t i span{display:inline;font-size:inherit;white-space:nowrap}
+.t.m b{color:var(--med)}
+h3{font-size:19px;margin:0 0 10px}
+.flags{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.flags li{border-inline-start:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--card));padding:12px 14px;border-radius:10px}
+.flags li b{display:block;color:var(--warn)}
+.flags li.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.flags li.ok b{color:var(--ok)}
+.dl{font-size:15px;color:var(--mute);margin:0 0 18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px;align-items:center}
+.btn{font:600 16px/1 inherit;font-family:inherit;border-radius:12px;padding:0 22px;min-height:48px;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.btn.pri{background:var(--med);border-color:var(--med);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.sample .link{min-height:32px;padding:0}
+.link{background:none;border:0;color:var(--mute);font:14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+.note{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 10%,var(--card));display:none}
+.note.on{display:block}
+.sample{font-size:13px;color:var(--mute);margin:14px 0 0}
+footer{border-top:1px solid var(--line);padding:18px max(5vw,16px) 28px;color:var(--mute);font-size:14px;text-align:center}
+.hide{display:none!important}
+.demo{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;padding:8px max(5vw,16px);background:repeating-linear-gradient(135deg,#fff3c4 0 14px,#ffe9a3 14px 28px);color:#4a3a00;font-size:14px;font-weight:600;border-bottom:1px solid #e0c060;text-align:center}
+.demo .link{color:#4a3a00;font-weight:700;min-height:32px}
+@media(max-width:600px){.demo{font-size:13px;padding-block:4px;gap:0 10px}}
+.demo .link.arm{background:var(--warn);color:#fff;border-radius:8px;padding:0 10px;text-decoration:none}
+.basis{margin:4px 0 18px;font-size:14px}
+.basis summary{cursor:pointer;font-weight:600;color:var(--med);min-height:32px}
+.basis li{margin-bottom:4px}
+.ingl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.ingl li{background:var(--soft);border-radius:8px;padding:6px 10px}
+.ingl span{color:var(--mute)}
+.ingl small{display:block;font-size:13px;color:var(--ink)}
+.ingl .tot{background:color-mix(in srgb,var(--med) 10%,var(--card))}
+.ing{border-collapse:collapse;font-size:13px;width:100%;margin-top:6px}
+.ing th,.ing td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.ing td:nth-child(n+3),.ing th:nth-child(n+3){text-align:end;white-space:nowrap}
+.ing tfoot td{font-weight:700;border-bottom:0}
+.pre{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--med) 10%,var(--card));border:1px solid color-mix(in srgb,var(--med) 30%,transparent);font-weight:500}
+.cxbox{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:0 0 18px;background:var(--soft)}
+.fresh{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.fresh .btn{width:100%;border-color:var(--warn);color:var(--warn)}
+.fresh .btn.arm,#resetP.arm{background:var(--warn);color:#fff}
+.fresh .sample{margin-top:8px}
+[hidden]{display:none!important}
+body:not(.today) .key .tk{display:none}
+.dayhd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dayhd h2{font-size:clamp(24px,3vw,30px)}
+.dayhd p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.dnav{display:flex;gap:6px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.ib:disabled{opacity:.35;cursor:default}
+[dir=rtl] .ib svg{transform:scaleX(-1)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;border-radius:10px;min-height:44px;font:600 15px/1.2 inherit;font-family:inherit;background:transparent;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.seg button.on.b{color:var(--warn)}
+.seg button.on.a{color:var(--ok)}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.t.bad b{color:var(--warn)}
+.t.good b{color:var(--ok)}
+.cap{font-size:15px;color:var(--mute);margin:0 0 16px}
+#seeFix{margin-bottom:20px;width:100%}
+.adj{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.adj li{font-size:15px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.tl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:max-content 22px minmax(0,1fr);column-gap:12px}
+.tl li{display:contents}
+.tl time{font:700 19px/1.5 "Readex Pro",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rail{position:relative;display:flex;justify-content:center}
+.rail::after{content:"";position:absolute;top:24px;bottom:2px;width:2px;background:var(--line)}
+.tl li:last-child .rail::after{display:none}
+.dot{display:block;width:14px;height:14px;border-radius:50%;margin-top:8px;background:var(--c)}
+.tl li.bad .dot{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--warn)}
+.bd{padding-bottom:18px}
+.bd>b{display:block;font-weight:600;font-size:17px;line-height:1.5}
+.bd>span{display:block;font-size:15px;color:var(--mute)}
+.conf{margin-top:8px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 9%,var(--card));border-inline-start:4px solid var(--warn);font-size:15px}
+.conf.info{background:color-mix(in srgb,#e0a100 13%,var(--card));border-color:#c98a00}
+.fix{margin-top:8px;font:600 15px/1 inherit;font-family:inherit;border:0;border-radius:10px;background:var(--warn);color:#fff;padding:0 16px;min-height:42px;cursor:pointer}
+.ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.ed input{font:16px/1.2 inherit;font-family:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);min-height:42px}
+details.why summary{cursor:pointer;color:var(--med);font-size:14px;font-weight:600;padding:8px 4px;min-height:40px;display:flex;align-items:center;gap:6px;width:max-content}
+details.why p{margin:4px 0 0;font-size:15px;background:var(--soft);padding:8px 12px;border-radius:10px}
+.rules{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.rules summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.rules ol{padding-inline-start:22px;margin:6px 0 0}
+.rules li{margin-bottom:10px}
+.rules cite{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hd>b{font-weight:600;font-size:17px;line-height:1.5}
+.tick{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 14px/1 inherit;font-family:inherit;border:1.5px solid var(--med);color:var(--med);background:transparent;border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.prog{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.prog>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.prog span{font-size:14px;color:var(--mute)}
+.prog b{font:700 26px/1.1 "Readex Pro",sans-serif;color:var(--med)}
+.prog small{font-size:15px;font-weight:500;color:var(--mute)}
+.prog em{font-style:normal;font-size:13px;font-weight:600;background:var(--ok);color:#fff;border-radius:999px;padding:3px 10px}
+.prog strong{margin-inline-start:auto;font:700 18px/1 "Readex Pro",sans-serif;white-space:nowrap}
+.prog>i{display:block;height:10px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}
+.prog>i>i{display:block;height:100%;background:var(--med);border-radius:99px;transition:width .3s}
+.prog.full>i>i{background:var(--ok)}
+.prog.full b{color:var(--ok)}
+#playSec{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.pcol{display:grid;gap:24px}
+.pst{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:899px){.pcol{display:contents}.o0{order:0}.quiz{order:1}.o2{order:2}.o3{order:3}}
+@media(min-width:900px){#playSec{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.quiz{position:sticky;top:16px}}
+#playSec h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+.pack{background:linear-gradient(135deg,light-dark(#eef0f3,#2a2c31),light-dark(#d9dde3,#202226));border-radius:22px;padding:clamp(12px,2.4vw,20px);box-shadow:inset 0 1px 0 rgb(255 255 255/.6)}
+.blister{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(6px,1.4vw,12px)}
+.bl{--p:0;aspect-ratio:1;border-radius:50%;border:0;padding:clamp(3px,.6vw,5px);background:conic-gradient(var(--ok) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 14%,transparent) 0);cursor:pointer;display:grid;min-width:0}
+.bl span{border-radius:50%;display:grid;place-items:center;font:600 clamp(13px,1.6vw,16px)/1 "Readex Pro",sans-serif;color:var(--ink);background:radial-gradient(circle at 34% 28%,light-dark(#fff,#55585f),light-dark(#d4d9e1,#33363c))}
+.bl.done span{background:radial-gradient(circle at 34% 28%,#9db5ff,var(--med) 70%);color:#fff;font-size:clamp(15px,2vw,20px)}
+.bl.cur{outline:3px solid var(--bandink);outline-offset:2px}
+:root[data-theme=dark] .bl.cur{outline-color:var(--band)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bl.cur{outline-color:var(--band)}}
+.badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
+.badges li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--soft);opacity:.7}
+.badges li.on{opacity:1;background:color-mix(in srgb,var(--band) 22%,var(--card))}
+.badges svg{width:40px;height:40px;flex:none}
+.badges b{display:block;font-weight:600}
+.badges span{font-size:13px;color:var(--mute)}
+.cnum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.cnum b{font:700 clamp(44px,7vw,64px)/1 "Readex Pro",sans-serif;color:var(--med)}
+.cnum span{color:var(--mute)}
+.cbar{position:relative;display:flex;height:14px;margin-top:8px}
+.cbar>i{display:block;height:100%}
+.ct{background:var(--med);border-start-start-radius:8px;border-end-start-radius:8px}
+.cw{background:var(--line);border-start-end-radius:8px;border-end-end-radius:8px}
+.cbar em{position:absolute;top:-6px;bottom:-6px;width:5px;margin-inline-start:-2px;border-radius:3px;background:var(--band);box-shadow:0 0 0 1.5px var(--bandink)}
+.cleg{display:flex;font-size:13px;color:var(--mute);margin:6px 0 14px}
+.cleg span{flex:none;padding-inline-end:6px}
+.cleg .cwl{flex:1;min-width:0}
+.cleg span:last-child{color:var(--ok);font-weight:600;padding:0}
+.cl{margin:0;padding-inline-start:20px;font-size:15px}
+.cl li{margin-bottom:4px}
+.qhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.qhd span{font-size:14px;color:var(--mute);white-space:nowrap}
+.qdots{display:flex;gap:6px;margin:0 0 4px}
+.qdots i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.qdots i.c{background:var(--med)}
+.qdots i.r{background:var(--ok)}
+.qdots i.w{background:var(--warn)}
+.qtime{background:var(--med);color:#fff;border-radius:18px;padding:18px 20px;display:flex;align-items:center;gap:8px 18px;margin:14px 0;flex-wrap:wrap}
+.qtime b{font:700 clamp(38px,6vw,54px)/1 "Readex Pro",sans-serif;white-space:nowrap}
+.qtime span{flex:1 1 14em;font-size:18px;font-weight:500;line-height:1.5}
+.qo{display:grid;gap:10px}
+.qo button{text-align:start;font:500 16px/1.45 inherit;font-family:inherit;padding:12px 16px;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.qo button:not(:disabled):hover{border-color:var(--med)}
+.qo button:disabled{cursor:default}
+.qo button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card));font-weight:600}
+.qo button.wrong{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card))}
+.qe{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
+.qe b{display:block;margin-bottom:2px}
+.qe.okc b,.qe.okc{color:inherit}
+.qe.okc{border-inline-start:4px solid var(--ok)}
+.qe.badc{border-inline-start:4px solid var(--warn)}
+.qe.okc b{color:var(--ok)}
+.qe.badc b{color:var(--warn)}
+#qnext,#qretry{width:100%}
+.qend{display:flex;align-items:baseline;gap:12px;margin:14px 0}
+.qend b{font:700 72px/1 "Readex Pro",sans-serif;color:var(--med)}
+.qend small{font-size:28px;color:var(--mute)}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:calc(100% - 32px);display:flex;gap:10px;align-items:center;background:var(--bandink);color:var(--band);font-weight:600;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px rgb(0 0 0/.25);transform:translateY(140%);opacity:0;transition:transform .35s,opacity .35s;z-index:9;pointer-events:none}
+.toast.on{transform:none;opacity:1}
+@media(prefers-reduced-motion:reduce){.toast,.prog>i>i{transition:none}}
+.inote{font-size:13px;color:var(--mute);margin:8px 0 0}
+.nowbar{background:var(--soft);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:grid;gap:10px}
+.nowt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.nowt span{display:block;font-size:14px;color:var(--mute)}
+.nowt b{font:700 clamp(34px,5vw,44px)/1 "Readex Pro",sans-serif;color:var(--warn);white-space:nowrap}
+.sim{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;color:var(--mute)}
+.sim input{font:16px/1.2 inherit;font-family:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:42px}
+.nx{margin:0;font-size:15px}
+.tm{white-space:nowrap;font-weight:600}
+.can{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.can li{border-radius:12px;padding:8px 12px;background:var(--card);border-inline-start:5px solid var(--ok)}
+.can li.no{border-color:var(--warn)}
+.can b{display:block;font-size:14px}
+.can span{font-weight:600;font-size:15px;color:var(--ok)}
+.can li.no span{color:var(--warn)}
+.src{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mute);margin-top:6px}
+.fl h3{margin:18px 0 8px}
+.flsum{display:flex;gap:16px;align-items:center;margin-top:10px}
+.flring{position:relative;width:120px;height:120px;flex:none}.flr{width:120px;height:120px}
+.flc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.flc b{font:700 32px/1 "Readex Pro",sans-serif}.flc span{font-size:11.5px;color:var(--mute);line-height:1.3;margin-top:4px}
+.flmsg{flex:1}.flm{margin:0 0 6px;font-weight:500;line-height:1.65}.flm.ok{color:var(--ok)}
+.flmeals{display:grid;gap:8px}
+.flrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px}
+.flrow>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.flrow>div span{font-size:13px;color:var(--mute)}
+.fi.sm{width:42px;height:42px;border-radius:12px}.fi.sm svg{width:30px;height:30px}
+.flrow .btn{min-height:42px;padding:0 14px;font-size:14px;white-space:nowrap;border-color:var(--line)}
+.flrow .btn.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.flitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px}
+.fli{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px}
+.fli.on{border-color:var(--med);background:color-mix(in srgb,var(--med) 7%,var(--card))}
+.fli>div:first-child{display:flex;flex-direction:column;gap:2px}.fli>div:first-child span{font-size:12.5px;color:var(--mute)}
+.stp{display:flex;align-items:center;justify-content:space-between}.stp .ib{width:40px;height:40px}.stp b{font-size:17px}.stp .ib:disabled{opacity:.4;cursor:default}
+@media(max-width:600px){.flsum{flex-direction:column;align-items:stretch;text-align:center}.flring{margin:auto}}
+#chips{display:none}
+.qch{font-size:17px;margin:18px 0 10px}
+.qcards,.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fc,.sc{--c:var(--med);font:inherit;color:var(--ink);text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;min-height:132px;transition:transform .16s ease-in,opacity .16s ease-in;box-shadow:0 1px 0 var(--line)}
+.fc:hover,.sc:hover{border-color:var(--c)}
+.fc.turn,.sc.turn{transform:perspective(700px) rotateY(90deg);opacity:.5}
+.fc.flipnew,.sc.flipnew{animation:flipin .22s ease-out}
+@keyframes flipin{from{transform:perspective(700px) rotateY(-90deg);opacity:.5}to{transform:none;opacity:1}}
+.qi,.si{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);flex:none}
+.qi svg,.si svg{width:24px;height:24px}
+.fc b,.sc b{font-size:15px;line-height:1.45}
+.fc small,.sc small{color:var(--mute);font-size:12.5px;margin-top:auto}
+.fc.back,.sc.back{grid-column:1/-1;background:var(--soft);border-color:var(--c);border-inline-start-width:5px;min-height:0}
+.fc.back .qq{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.fc.back .qq .qi{width:32px;height:32px;border-radius:10px}.fc.back .qq .qi svg{width:18px;height:18px}
+.qa{font-size:15.5px;line-height:1.7}
+.fc.urg{--c:var(--warn)}
+.sc.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.sc em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--c);margin-top:auto}
+.sc.back{cursor:default;padding:0;gap:0}
+.sc.back .scb{font:inherit;color:inherit;text-align:start;background:none;border:0;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.sc.back .scb .hd2{display:flex;gap:10px;align-items:center}
+.sc.back .acts2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:4px 14px 14px}
+.sc.back.r{--c:var(--warn)}
+@media (prefers-reduced-motion:reduce){.fc,.sc{transition:none}.fc.flipnew,.sc.flipnew{animation:none}}
+.hm i,.hleg i{display:block;height:24px;border-radius:6px}
+.hm i.ok,.hleg i.ok{background:var(--ok)}
+.hm i.miss,.hleg i.miss{background:var(--warn)}
+.hm i.now,.hleg i.now{background:transparent;border:2px dashed var(--med)}
+.hm i.fut,.hleg i.fut{background:var(--soft);border:1px solid var(--line)}
+.hleg{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:12px 0 0;font-size:14px;color:var(--mute)}
+.hleg li{display:flex;align-items:center;gap:6px}
+.hleg i{width:18px;height:18px}
+.fsec{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+#gutSec{align-items:start}
+@media(min-width:900px){#gutSec{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.dnav .dl{font-size:14px;color:var(--mute);white-space:nowrap;align-self:center;margin-inline-end:4px}
+.meters{display:grid;gap:12px;margin-top:10px}
+.mt{display:grid;grid-template-columns:6.5em minmax(0,1fr) max-content;gap:12px;align-items:center}
+.mt>span{font-weight:600}
+.mt .bar{position:relative;height:14px;background:var(--soft);border-radius:99px;border:1px solid var(--line)}
+.mt .bar i{display:block;height:100%;border-radius:99px;background:#e0a100}
+.mt .bar i.ok{background:var(--ok)}
+.mt .bar em{position:absolute;top:-5px;bottom:-5px;width:3px;margin-inline-start:-1px;background:var(--ink);border-radius:2px}
+.mt b{font:700 18px/1 "Readex Pro",sans-serif;white-space:nowrap;color:#b07800}
+.mt b.okc{color:var(--ok)}
+.mt b small{font:500 13px/1 inherit;color:var(--mute)}
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tips li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
+.tips li.g{background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.tips .link{flex:none;min-height:36px;color:var(--med);font-weight:600}
+.dishes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.dish{display:flex;flex-direction:column;gap:8px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dh b{font:700 18px/1.2 "Readex Pro",sans-serif}
+.dn{margin:0;font-size:17px;font-weight:500;line-height:1.5}
+.dnr{display:flex;align-items:center;gap:12px}
+.fi{flex:none;width:56px;height:56px;border-radius:16px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center}
+.fi svg{width:40px;height:40px}
+.ni{width:18px;height:18px;flex:none}
+.trs.se button{display:inline-flex;align-items:center;gap:6px}
+.trs.se svg{width:18px;height:18px;flex:none}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 span{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chips2 .fl{border-color:var(--ok);color:var(--ok)}
+.chips2 .fm{border-color:#c98a00;color:#9a6a00}
+.chips2 .nd{border-color:var(--med);color:var(--med)}
+.trw{margin:0;font-size:14px;font-weight:600;color:var(--warn)}
+.sel{display:grid;gap:4px;margin-top:auto;font-size:13px;color:var(--mute)}
+.sel select{font:15px/1.3 inherit;font-family:inherit;color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
+.hbrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.hbrow>span{font-weight:600}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper b{font:700 32px/1 "Readex Pro",sans-serif;min-width:1.2em;text-align:center}
+.stepper .ib{font:600 22px/1 inherit}
+.lg{font-weight:600;margin:14px 0 8px}
+.trs{display:flex;flex-wrap:wrap;gap:8px}
+.trs button{font:500 14px/1.2 inherit;font-family:inherit;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+.trs button[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}
+.trs.se button[aria-pressed=true]{background:var(--med);border-color:var(--med)}
+.setips{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.setips li{background:var(--soft);border-inline-start:4px solid var(--med);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55}
+.setips li b{margin-inline-end:4px}
+.setips li.r{border-color:var(--warn)}
+@media(max-width:600px){.top{padding-top:14px}.brand h1{font-size:32px}.top:not(.home) .brand p{display:none}.toprow{align-items:center}nav{margin-top:10px}}
+.gchart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:170px;margin:12px 0 4px}
+.gb{display:flex;flex-direction:column;align-items:center;height:100%;gap:4px}
+.gv{font:600 13px/1 "Readex Pro",sans-serif;min-height:13px}
+.gt{flex:1;width:100%;display:flex;align-items:flex-end}
+.gt i{display:block;width:100%;border-radius:5px 5px 2px 2px}
+.gb .gd{font-size:12px;color:var(--mute)}
+.gb.cur .gd{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+i.z{background:var(--ok)}
+i.m{background:#e0a100}
+i.h{background:var(--warn)}
+i.nl{background:repeating-linear-gradient(45deg,var(--soft) 0 4px,var(--line) 4px 6px);height:100%!important;opacity:.6}
+.hleg i.z,.hleg i.m,.hleg i.h,.hleg i.nl{width:18px;height:18px;border-radius:5px}
+.wk{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+@media(max-width:600px){.mt{grid-template-columns:minmax(0,1fr) max-content;row-gap:6px}.mt .bar{grid-column:1/-1;grid-row:2}.fig{height:300px}.steps button{font-size:13px}.acts .btn{flex:1}}
+@media(prefers-reduced-motion:no-preference){.step.on{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.rxfix{background:var(--soft);border-radius:14px;padding:14px 16px;margin:4px 0 18px}.rxfix b{display:block;margin-bottom:6px}.rxfix ul{margin:0;padding-inline-start:20px;line-height:1.75}
+#kPh[hidden]{display:none!important}
+.o1{order:1}.calbox{margin-top:18px;padding:16px;border-radius:14px;background:var(--soft)}.calbox:empty{display:none}.calbox h3{margin-top:0}.calbox .btn{margin:6px 0 4px}
+.fumeta{font-size:13px;color:var(--mute);margin:2px 0 0}.fu{display:grid;gap:8px;margin:12px 0 14px}.fu div{background:var(--soft);border-radius:12px;padding:10px 12px}.fu dt{font-size:13px;color:var(--mute)}.fu dd{margin:2px 0 0;font-weight:600;line-height:1.5}.fuact{display:flex;flex-wrap:wrap;gap:8px}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="brand">
+      <h1><b data-i="brand"></b><span data-i="brand2"></span></h1>
+      <p data-i="sub"></p>
+    </div>
+    <button class="lang" id="lang" type="button"></button>
+  </div>
+  <nav id="nav" aria-label="sections"></nav>
+</header>
+<div class="demo" id="demoBar" role="note"><span data-i="demoT"></span><button type="button" class="link" data-fresh data-i="demoB"></button></div>
+
+<main>
+  <section class="ringcol" id="ringcol" aria-labelledby="rt">
+    <h2 id="rt" data-i="ringTitle"></h2>
+    <div class="fig"><svg id="ring" role="img"></svg></div>
+    <ul class="key">
+      <li><i style="background:var(--sleep)"></i><span data-i="kSleep"></span></li>
+      <li><i style="background:var(--meal)"></i><span data-i="kMeal"></span></li>
+      <li id="kPh"><i style="background:var(--phys)"></i><span data-i="ph"></span></li>
+      <li><i style="background:var(--band)"></i><span data-i="kAwake"></span></li>
+      <li class="tk"><i style="background:var(--med)"></i><span data-i="kMed"></span></li>
+      <li class="tk"><i style="background:var(--tea)"></i><span data-i="kTea"></span></li>
+      <li class="tk"><i style="background:var(--dairy)"></i><span data-i="kDairy"></span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="setupCard">
+    <div class="steps" id="steps"></div>
+
+    <div class="step" data-s="0">
+      <h2 data-i="s1h"></h2><p data-i="s1p"></p>
+      <div class="grid">
+        <div class="f"><label for="pn" data-i="name"></label><input id="pn" data-k="p.name" autocomplete="off"></div>
+        <div class="f"><label for="ps" data-i="sex"></label><select id="ps" data-k="p.sex"><option value="m" data-i="male"></option><option value="f" data-i="female"></option></select></div>
+        <div class="f"><label for="pa" data-i="age"></label><input id="pa" type="number" inputmode="numeric" min="18" max="100" data-k="p.age"></div>
+        <div class="f"><label for="ph1" data-i="ht"></label><input id="ph1" type="number" inputmode="numeric" min="120" max="220" data-k="p.ht"></div>
+        <div class="f"><label for="pw" data-i="wt"></label><input id="pw" type="number" inputmode="decimal" min="30" max="250" data-k="p.wt"></div>
+      </div>
+    </div>
+
+    <div class="step" data-s="1">
+      <h2 data-i="s2h"></h2><p data-i="s2p"></p>
+      <div class="grid">
+        <div class="f"><label for="dw" data-i="wake"></label><input id="dw" type="time" data-k="d.wake"></div>
+        <div class="f"><label for="db" data-i="bf"></label><input id="db" type="time" data-k="d.bf"></div>
+        <div class="f"><label for="dl" data-i="lu"></label><input id="dl" type="time" data-k="d.lu"></div>
+        <div class="f"><label for="dd" data-i="di"></label><input id="dd" type="time" data-k="d.di"></div>
+        <div class="f"><label for="ds" data-i="sl"></label><input id="ds" type="time" data-k="d.sl"></div>
+      </div>
+    </div>
+
+    <div class="step" data-s="2">
+      <h2 data-i="s3h"></h2><p data-i="s3p"></p>
+      <div class="rxfix" id="rxFix"></div>
+      <div class="grid"><div class="f"><label for="rst" data-i="start"></label><input id="rst" type="date" data-k="rx.start"></div></div>
+    </div>
+
+    <div class="step" data-s="3">
+      <h2 data-i="s4h"></h2><p data-i="s4p"></p>
+      <fieldset><legend data-i="tea"></legend><div class="opts row">
+        <label class="opt"><input type="radio" name="tea" value="with" data-k="h.tea" id="tw"><div><b data-i="teaWith"></b></div></label>
+        <label class="opt"><input type="radio" name="tea" value="after" data-k="h.tea" id="ta"><div><b data-i="teaAfter"></b></div></label>
+        <label class="opt"><input type="radio" name="tea" value="between" data-k="h.tea" id="tb"><div><b data-i="teaBetween"></b></div></label>
+        <label class="opt"><input type="radio" name="tea" value="none" data-k="h.tea" id="tn"><div><b data-i="teaNone"></b></div></label>
+      </div></fieldset>
+      <div class="grid" style="margin-bottom:18px"><div class="f"><label for="hc" data-i="cups"></label><input id="hc" type="number" inputmode="numeric" min="0" max="12" data-k="h.cups"></div></div>
+      <fieldset><legend data-i="dairy"></legend><div class="opts row">
+        <label class="opt"><input type="radio" name="dairy" value="meals" data-k="h.dairy" id="dm"><div><b data-i="dMeals"></b></div></label>
+        <label class="opt"><input type="radio" name="dairy" value="snack" data-k="h.dairy" id="dsn"><div><b data-i="dSnack"></b></div></label>
+        <label class="opt"><input type="radio" name="dairy" value="none" data-k="h.dairy" id="dn"><div><b data-i="dNone"></b></div></label>
+      </div></fieldset>
+    </div>
+
+    <div class="step" data-s="4">
+      <h2 data-i="s5h"></h2><p data-i="s5p"></p>
+      <div class="targets" id="targets"></div>
+      <details class="basis" open><summary data-i="basisH"></summary><ul class="cl" id="basis"></ul></details>
+      <p class="dl" id="doseLine"></p>
+      <h3 id="flagH"></h3>
+      <ul class="flags" id="flags"></ul>
+      <div class="calbox" id="calBox1"></div>
+    </div>
+
+    <div class="acts">
+      <button class="btn" id="back" type="button" data-i="back"></button>
+      <button class="btn pri" id="next" type="button"></button>
+    </div>
+    <div class="fresh"><button class="btn" id="freshBtn" type="button" data-fresh data-i="fresh"></button><p class="sample" data-i="freshNote"></p></div>
+    <p class="sample"><span data-i="sample"></span> <button class="link" id="reset" type="button" data-i="reset"></button></p>
+  </section>
+
+  <section class="hide" id="playSec">
+    <div class="pcol">
+      <div class="card o0">
+        <h2 data-i="packH"></h2><p class="cap" data-i="packP"></p>
+        <div class="targets pst" id="pstats"></div>
+        <div class="pack"><div class="blister" id="blister"></div></div>
+        <p class="sample"><span data-i="sampleP"></span> <button class="link" id="resetP" type="button" data-fresh data-i="resetP"></button></p>
+      </div>
+      <div class="card o1" id="fuSum"></div>
+      <div class="card o2" id="cure"></div>
+      <div class="card o3"><h3 data-i="badgesH"></h3><ul class="badges" id="badges"></ul></div>
+    </div>
+    <div class="card quiz" id="quiz" aria-live="polite"></div>
+  </section>
+
+  <section class="hide fsec" id="plateSec"></section>
+  <section class="hide fsec" id="gutSec"></section>
+
+  <section class="card hide" id="askCard">
+    <h2 data-i="askH"></h2><p class="cap" data-i="askP"></p>
+    <div class="nowbar" id="nowbar"></div>
+    <div class="qcards" id="qcards"></div>
+    <p class="sample"><span data-i="askNote"></span></p>
+  </section>
+
+  <section class="card hide" id="todayCard">
+    <div class="dayhd">
+      <div><h2 id="dayT"></h2><p id="dayD"></p></div>
+      <div class="dnav" id="dnav">
+        <button class="ib" id="dprev" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="ib" id="dnext" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div class="seg"><button type="button" id="mB" class="b"></button><button type="button" id="mA" class="a"></button></div>
+    <div id="tbody"></div>
+    <details class="rules"><summary data-i="rulesH"></summary><ol id="rules"></ol></details>
+    <div class="calbox" id="calBox2"></div>
+  </section>
+</main>
+
+<footer data-i="disc"></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T={
+ar:{brand:'جدولي',brand2:'Jadwali',sub:'رفيقك اليومي في رحلة علاج جرثومة المعدة: ينظّم دواءك حول وجباتك، ويختار لك أطباقاً تخفف الارتجاع وتدعم تعافي ركبتك.',langBtn:'English',
+setup:'الإعداد',today:'جدول اليوم',play:'تقدّمي',ask:'أسئلة شائعة',soon:'قريباً',
+ringTitle:'يومك على مدار 24 ساعة',awakeH:'ساعة يقظة',kSleep:'نوم',kMeal:'وجبة',kAwake:'وقت اليقظة',
+wake:'الاستيقاظ',bf:'الفطور',lu:'الغداء',di:'العشاء',sl:'النوم',ph:'العلاج الطبيعي',phS:'علاج طبيعي',
+s1:'المريض',s2:'يومي',s3:'علاجي',s4:'عاداتي',s5:'الملخص',
+s1h:'بيانات المريض',s1p:'نستخدمها لحساب احتياجك اليومي من الطاقة والبروتين والسوائل.',
+name:'الاسم',sex:'الجنس',male:'ذكر',female:'أنثى',age:'العمر (سنة)',ht:'الطول (سم)',wt:'الوزن (كجم)',
+s2h:'روتينك اليومي',s2p:'اكتب أوقاتك المعتادة، وسيُبنى الجدول حول يومك أنت.',
+s3h:'العلاج الموصوف',s3p:'هذا هو العلاج الذي وصفه طبيب الجهاز الهضمي. جدولي يرتّب التوقيت فقط ولا يغيّر الجرعات.',
+bq:'العلاج الرباعي بالبزموث لمدة 14 يوماً',
+ppi:'مثبط الحموضة فقط',start:'تاريخ بدء العلاج',
+
+s4h:'عاداتك مع الشاي والألبان',s4p:'اختر ما تفعله فعلاً، فالعادة هي التي تكشف التعارض.',
+tea:'متى تشرب الشاي أو القهوة عادةً؟',teaWith:'مع الوجبة',teaAfter:'بعد الوجبة مباشرة',teaBetween:'بين الوجبات',teaNone:'لا أشربهما',cups:'عدد الأكواب يومياً',
+dairy:'متى تتناول اللبن أو الحليب؟',dMeals:'مع الوجبات',dSnack:'وجبة خفيفة منفصلة',dNone:'لا أتناولها',
+s5h:'ملخص خطتك',s5p:'أهدافك اليومية، والعادات التي سيعدّلها الجدول.',
+kcal:'الطاقة',kcalU:'سعرة',prot:'البروتين',protU:'غ',fluid:'السوائل',fluidU:'لتر',doses:'مواعيد الدواء',dosesU:'مرات يومياً',dk_ppi:'مثبط الحموضة',dk_quad:'الكبسولات',demoName:'عبدالعزيز',calH:'تذكير على جوالك',calP:'أضف مواعيد الدواء ({n} مرات يومياً) إلى تقويم جوالك لمدة 14 يوماً تبدأ من {d}، فيرنّ الجوال في كل موعد.',calB:'أضف مواعيد الدواء إلى التقويم',calNote:'افتح الملف بعد تنزيله واختر «إضافة الكل». إذا غيّرت أوقاتك لاحقاً، احذف المواعيد القديمة من التقويم وأضف الملف من جديد.',calDone:'نُزّل ملف التقويم. افتحه واختر «إضافة الكل».',calName:'جدولي: مواعيد الدواء',calBy:'من تطبيق جدولي',fuH:'ملخص المتابعة',fuP:'اعرضه على أخصائي التغذية العلاجية أو طبيبك في زيارة المتابعة، أو أرسله لهما.',fuMeta:'من اليوم 1 إلى اليوم {d} · {t}',fuDose:'الجرعات في الأيام السابقة',fuDoseV:'{t} من {s} ({p}%)',fuDose0:'يبدأ الحساب من اليوم الثاني',fuToday:'جرعات اليوم حتى الآن',fuTodayV:'{c} من {n}',fuMiss:'أكثر جرعة فاتته',fuMissV:'{x} · عدد المرات: {n}',fuHb:'الحرقة',fuHbV:'أيام مسجّلة: {n} · أيام فيها حرقة: {h} · مجموع النوبات: {e}',fuSe:'الأعراض الجانبية (عدد الأيام)',fuTrig:'محفزات محتملة للحرقة',fuFood:'متوسط ما سجّله من طعام',fuFoodV:'أيام مسجّلة: {n} · بروتين {p} من {tp} غ · طاقة {k} من {tk} سعرة',fuNoFood:'لم يُسجَّل طعام بعد',fuNoLog:'لم تُسجَّل أعراض بعد',fuNone:'لا يوجد',fuQuiz:'لعبة التعليم بالإرجاع',fuQuizV:'أفضل نتيجة {b} من {n}',fuShare:'مشاركة كنص',fuPdf:'حفظ كملف PDF',fuPdfNote:'يُنشئ ملف PDF، ثم يفتح المشاركة لترسله على واتساب أو البريد أو تحفظه.',fuPdfDone:'نُزّل ملف PDF.',fuPdfErr:'تعذّر إنشاء الملف هنا. افتح جدولي من الرابط jadwali-sa.netlify.app وجرّب مرة أخرى.',pdfTitle:'جدولي · ملخص المتابعة',pdfPt:'المريض: {n} · العمر {a} سنة · الوزن {w} كجم',pdfRx:'العلاج: {r} · من {s} إلى {e}',pdfDays:'التفاصيل اليومية',pdfC1:'اليوم',pdfC2:'التاريخ',pdfC3:'الجرعات',pdfC4:'نوبات الحرقة',pdfC5:'أعراض جانبية',pdfGen:'أُعدّ من تطبيق جدولي على جهاز المريض في {t}.',pdfFile:'ملخص المتابعة',fuCopied:'نُسخ الملخص، الصقه في رسالة.',fuCopyFail:'خذ لقطة شاشة للملخص وأرسلها.',
+
+flagsH:'عادات سيعدّلها الجدول',okH:'لا تعارضات في عاداتك',okT:'عاداتك الحالية متوافقة مع خطة العلاج.',
+fTeaH:'الشاي والقهوة قريبان من الوجبة',fTea:'يقللان امتصاص الحديد من الطعام. سننقلهما إلى ساعة على الأقل بعيداً عن الوجبات.',
+fDairyH:'اللبن مع الوجبة',fDairy:'تؤخذ جرعة التتراسيكلين بعد الوجبة، والكالسيوم يمنع امتصاصها. سننقل اللبن إلى وجبة خفيفة بعيدة عن الجرعات.',
+fLateH:'العشاء قريب من النوم',fLate:'الفاصل الحالي {g}، والمطلوب 3 ساعات على الأقل لتقليل الحموضة الليلية. سنقترح تقديم العشاء.',
+hr:'س',min:'د',back:'السابق',next:'التالي',build:'أنشئ جدولي',reset:'استعادة الحالة التجريبية',
+
+sample:'البيانات المعبأة مسبقاً تخص مريض دراسة الحالة.',
+disc:'جدولي أداة تثقيفية تساعدك على تنظيم أدويتك ووجباتك، ولا تغني عن استشارة طبيبك أو الصيدلي أو أخصائي التغذية العلاجية.',},
+en:{brand:'Jadwali',brand2:'جدولي',sub:'Your daily companion through H. pylori treatment: it fits your medicines around your meals and picks dishes that ease reflux and support your knee’s recovery.',langBtn:'العربية',
+setup:'Setup',today:'Today',play:'My progress',ask:'Common questions',soon:'Soon',
+ringTitle:'Your day, around the clock',awakeH:'hours awake',kSleep:'Sleep',kMeal:'Meal',kAwake:'Awake time',
+wake:'Wake up',bf:'Breakfast',lu:'Lunch',di:'Dinner',sl:'Bedtime',ph:'Physiotherapy',phS:'Physio',
+s1:'Patient',s2:'My day',s3:'My meds',s4:'Habits',s5:'Summary',
+s1h:'Patient details',s1p:'Used to estimate daily energy, protein and fluid needs.',
+name:'Name',sex:'Sex',male:'Male',female:'Female',age:'Age (years)',ht:'Height (cm)',wt:'Weight (kg)',
+s2h:'Your daily routine',s2p:'Enter your usual times. The schedule is built around your day.',
+s3h:'Prescribed treatment',s3p:'This is the treatment the gastroenterologist prescribed. Jadwali only arranges timing; it never changes doses.',
+bq:'Bismuth quadruple therapy, 14 days',
+ppi:'Acid blocker only',start:'Treatment start date',
+
+s4h:'Your tea and dairy habits',s4p:'Pick what you really do. Habits are what reveal conflicts.',
+tea:'When do you usually drink tea or coffee?',teaWith:'With meals',teaAfter:'Right after meals',teaBetween:'Between meals',teaNone:'I don’t drink them',cups:'Cups per day',
+dairy:'When do you have laban or milk?',dMeals:'With meals',dSnack:'As a separate snack',dNone:'I don’t have them',
+s5h:'Your plan summary',s5p:'Your daily targets, and the habits the schedule will adjust.',
+kcal:'Energy',kcalU:'kcal',prot:'Protein',protU:'g',fluid:'Fluid',fluidU:'L',doses:'Medicine times',dosesU:'times a day',dk_ppi:'Acid blocker',dk_quad:'Capsules',demoName:'Abdulaziz',calH:'Reminders on your phone',calP:'Add your medicine times ({n} a day) to your phone calendar for 14 days from {d}, so your phone alerts you at each one.',calB:'Add medicine times to my calendar',calNote:'Open the file after it downloads and choose “Add All”. If you change your times later, delete the old events and add the file again.',calDone:'Calendar file downloaded. Open it and choose “Add All”.',calName:'Jadwali: medicine times',calBy:'from the Jadwali app',fuH:'Follow-up summary',fuP:'Show it to your clinical dietitian or doctor at your follow-up visit, or send it to them.',fuMeta:'Day 1 to day {d} · {t}',fuDose:'Doses on previous days',fuDoseV:'{t} of {s} ({p}%)',fuDose0:'Counting starts on day 2',fuToday:'Today’s doses so far',fuTodayV:'{c} of {n}',fuMiss:'Most missed dose',fuMissV:'{x} · times missed: {n}',fuHb:'Heartburn',fuHbV:'Days logged: {n} · days with heartburn: {h} · total episodes: {e}',fuSe:'Side effects (number of days)',fuTrig:'Possible heartburn triggers',fuFood:'Average from the food log',fuFoodV:'Days logged: {n} · protein {p} of {tp} g · energy {k} of {tk} kcal',fuNoFood:'No food logged yet',fuNoLog:'No symptoms logged yet',fuNone:'None',fuQuiz:'Teach-back game',fuQuizV:'Best score {b} of {n}',fuShare:'Share as text',fuPdf:'Save as PDF',fuPdfNote:'Creates a PDF, then opens sharing so you can send it by WhatsApp or email, or save it.',fuPdfDone:'PDF downloaded.',fuPdfErr:'Could not create the file here. Open Jadwali at jadwali-sa.netlify.app and try again.',pdfTitle:'Jadwali · Follow-up summary',pdfPt:'Patient: {n} · age {a} y · weight {w} kg',pdfRx:'Treatment: {r} · {s} to {e}',pdfDays:'Day by day',pdfC1:'Day',pdfC2:'Date',pdfC3:'Doses',pdfC4:'Heartburn episodes',pdfC5:'Side effects',pdfGen:'Generated by the Jadwali app on the patient’s device on {t}.',pdfFile:'Follow-up summary',fuCopied:'Summary copied; paste it into a message.',fuCopyFail:'Take a screenshot of the summary and send it.',
+
+flagsH:'Habits the schedule will adjust',okH:'No conflicts in your habits',okT:'Your current habits fit the treatment plan.',
+fTeaH:'Tea and coffee close to meals',fTea:'They reduce iron absorption from food. We will move them at least 1 hour away from meals.',
+fDairyH:'Laban with meals',fDairy:'The tetracycline dose is taken after meals, and calcium blocks its absorption. We will move laban to a snack away from doses.',
+fLateH:'Dinner close to bedtime',fLate:'Current gap is {g}; at least 3 hours is needed to reduce night-time reflux. We will suggest an earlier dinner.',
+hr:'h',min:'m',back:'Back',next:'Next',build:'Build my schedule',reset:'Restore demo case',
+
+sample:'Pre-filled data belongs to the case-study patient.',
+disc:'Jadwali is an educational tool that helps you organise your medicines and meals. It does not replace advice from your doctor, pharmacist or clinical dietitian.',}};
+
+Object.assign(T.ar,{kMed:'الدواء',kTea:'شاي/قهوة',kDairy:'لبن',
+dayN:'اليوم {n} من {t}',prevD:'اليوم السابق',nextD:'اليوم التالي',modeB:'بدون جدولي',modeA:'مع جدولي',
+capB:'سيناريو توضيحي: الأدوية كلها مع الوجبات، والعادات كما أدخلتها.',capA:'مبني على قواعد التوقيت العلمية. غيّر وقت الشاي أو الوجبة الخفيفة وسيتحقق جدولي فوراً.',
+scC:'تعارضات',scP:'توقيت صحيح',seeFix:'شاهد الحل مع جدولي',adjH:'ما الذي عدّله جدولي',arrow:'←',comma:'، ',
+a_noDairy:'لا توجد نافذة آمنة للبن بعيداً عن الجرعات، فاستبدلناه بالبيض أو التونة خلال أيام العلاج.',a_teaLess:'وزّعنا {m} من {n} أكواب بين الوجبات، والكافيين قد يزيد الحرقة لديك.',
+restore:'استعادة اقتراح جدولي',moveTo:'انقل إلى {t}',why:'لماذا؟',editT:'عدّل الوقت',
+err:'رتّب أوقاتك في الإعداد: الاستيقاظ، ثم الفطور، ثم الغداء، ثم العشاء، ثم النوم.',goSetup:'افتح الإعداد',
+i_quad:'كبسولات العلاج الرباعي',i_tea:'شاي أو قهوة',i_dairy:'لبن (وجبة خفيفة)',i_protP:'وجبة بروتين بعد العلاج الطبيعي',i_prot:'وجبة بروتين خفيفة',
+bfL:'الفطور',luL:'الغداء',diL:'العشاء',
+s_ppi:'على معدة فارغة، قبل {m} بساعة',s_ppiB:'مع {m}',s_noDairy:'بدون حليب أو لبن أو جبن',s_withDairy:'مع لبن أو حليب',
+
+s_qA:'بعد {m} مع كوب ماء كامل',s_qW:'مع {m}',s_qBed:'قبل النوم وأنت جالس مع كوب ماء كامل، ولا تستلقِ مباشرة بعدها',
+s_teaA:'بعيداً ساعة على الأقل عن الوجبات',s_teaB:'حسب عادتك الحالية',s_dairy:'بعيداً ساعتين عن الكبسولات',
+s_protL:'لبن (كوب) + بيضتان مسلوقتان ≈ 20 غ بروتين',s_protE:'تونة بالماء (علبة صغيرة) أو 3 بيضات ≈ 20 غ بروتين',s_phys:'تمارين الركبة',s_sleep:'ارفع رأس السرير',
+
+w_quad:'حسب نشرة الدواء تؤخذ بعد الوجبات الثلاث وقبل النوم، وأنت جالس مع كوب ماء كامل، ولا تستلقِ مباشرة بعدها. هذا يقلل تهيّج المريء، خاصة مع جرعة النوم.',
+
+w_meal:'توزيع 25–40 غ بروتين على كل وجبة يدعم التعافي بعد العملية ويحمي العضلة. والأطعمة المشوية قليلة الدهن تُفرغ من المعدة أسرع فتقل الحرقة.',
+w_mealQ:' والألبان ممنوعة في هذه الوجبة لأن جرعة التتراسيكلين تأتي بعدها مباشرة.',
+w_tea:'الشاي والقهوة يقللان امتصاص الحديد من الوجبة، وفصلهما ساعة يخفف هذا الأثر. والكافيين قد يزيد الحرقة، فراقب أثره عليك.',
+w_dairy:'الكالسيوم يرتبط بالتتراسيكلين ويمنع امتصاصه، فيضعف العلاج ويزيد خطر فشله ومقاومة الجرثومة.',
+w_prot:'البروتين خلال 1–2 ساعة بعد تمارين العلاج الطبيعي يدعم بناء العضلة، وقد يساعد على الحد من ضعف عضلة الفخذ بعد العملية.',w_protS:'وجبة بروتين بين الغداء والعشاء تكمل احتياجك اليومي وتساعد على حماية عضلة الفخذ أثناء التعافي. في أيام جلسات العلاج الطبيعي اجعلها خلال 1–2 ساعة بعد الجلسة.',
+w_sleep:'النوم بعد 3 ساعات من العشاء ورفع رأس السرير يقللان ارتجاع الحمض ليلاً.',
+cPpi:'مثبط الحموضة مع الطعام يفقد جزءاً من مفعوله. يجب أن يسبق الوجبة بساعة.',cPpi30:'مثبط الحموضة مع الطعام يفقد جزءاً من مفعوله. يجب أن يسبق الوجبة بنصف ساعة.',cDairy:'قريب من كبسولات التتراسيكلين ({q})، والفاصل أقل من ساعتين.',cTea:'قريب من الوجبة، والفاصل أقل من ساعة.',cLate:'قبل النوم بأقل من 3 ساعات.',iProt:'لا توجد وجبة بروتين خلال ساعتين بعد العلاج الطبيعي.',
+rulesH:'القواعد العلمية التي يطبّقها جدولي',r1:'إيزوميبرازول قبل الوجبة بساعة على الأقل حسب نشرته. إذا وصف الطبيب أوميبرازول مع Pylera فنشرة Pylera تضعه مع الكبسولات بعد الوجبة، ويتبع جدولي وصفة الطبيب.',r2:'كبسولات العلاج الرباعي بعد الوجبات الثلاث وقبل النوم، مع كوب ماء كامل، لمدة {d} حسب إرشادات ACG ‏2024.',r3:'النشرة تمنع تناول الألبان والكالسيوم والحديد مع الكبسولات؛ ويطبّق جدولي فاصل ساعتين كهامش أمان.',r4:'الشاي والقهوة بعيداً ساعة على الأقل عن الوجبات.',r5:'25–40 غ بروتين في كل وجبة، ووجبة بروتين خلال 1–2 ساعة بعد العلاج الطبيعي.',r6:'آخر وجبة قبل النوم بـ3 ساعات، مع رفع رأس السرير.',});
+Object.assign(T.en,{kMed:'Medicine',kTea:'Tea/coffee',kDairy:'Laban',
+dayN:'Day {n} of {t}',prevD:'Previous day',nextD:'Next day',modeB:'Without Jadwali',modeA:'With Jadwali',
+capB:'Illustrative scenario: all medicines taken with meals, habits as you entered them.',capA:'Built on evidence-based timing rules. Change a tea or snack time and Jadwali re-checks it instantly.',
+scC:'Conflicts',scP:'Correct timing',seeFix:'See the fix with Jadwali',adjH:'What Jadwali changed',arrow:'→',comma:', ',
+a_noDairy:'No safe window for laban away from doses, so it is swapped for eggs or tuna during treatment.',a_teaLess:'We placed {m} of {n} cups between meals; caffeine may worsen your heartburn.',
+restore:'Restore Jadwali’s suggestion',moveTo:'Move to {t}',why:'Why?',editT:'Change time',
+err:'Order your times in Setup: wake up, breakfast, lunch, dinner, then bedtime.',goSetup:'Open setup',
+i_quad:'Quadruple-therapy capsules',i_tea:'Tea or coffee',i_dairy:'Laban (snack)',i_protP:'Protein snack after physiotherapy',i_prot:'Protein snack',
+bfL:'breakfast',luL:'lunch',diL:'dinner',
+s_ppi:'On an empty stomach, 1 h before {m}',s_ppiB:'With {m}',s_noDairy:'no milk, laban or cheese',s_withDairy:'With laban or milk',
+
+s_qA:'After {m} with a full glass of water',s_qW:'With {m}',s_qBed:'At bedtime, sitting up, with a full glass of water; don’t lie down straight after',
+s_teaA:'At least 1 h away from meals',s_teaB:'Per your current habit',s_dairy:'2 h away from the capsules',
+s_protL:'Laban (1 cup) + 2 boiled eggs ≈ 20 g protein',s_protE:'Tuna in water (small can) or 3 eggs ≈ 20 g protein',s_phys:'Knee exercises',s_sleep:'Raise the head of the bed',
+
+w_quad:'Per the drug label: after the three meals and at bedtime, sitting up with a full glass of water, and not lying down straight after. This reduces oesophageal irritation, especially with the bedtime dose.',
+
+w_meal:'Spreading 25–40 g protein over each meal supports recovery after surgery and protects muscle. Grilled, low-fat food leaves the stomach faster, so less heartburn.',
+w_mealQ:' Dairy is avoided in this meal because the tetracycline dose comes right after it.',
+w_tea:'Tea and coffee reduce iron absorption from a meal; a 1-hour gap softens this effect. Caffeine may worsen heartburn, so watch how it affects you.',
+w_dairy:'Calcium binds tetracycline and blocks its absorption, weakening treatment and raising the risk of failure and resistance.',
+w_prot:'Protein within 1–2 h after physiotherapy exercises supports muscle building and may help limit quadriceps loss after surgery.',w_protS:'A protein snack between lunch and dinner completes your daily needs and helps protect your quadriceps during recovery. On physiotherapy days, have it within 1–2 h after the session.',
+w_sleep:'Sleeping 3 h after dinner with the bed head raised reduces night-time reflux.',
+cPpi:'An acid blocker taken with food loses part of its effect. It should come 1 h before the meal.',cPpi30:'An acid blocker taken with food loses part of its effect. It should come 30 min before the meal.',cDairy:'Close to the tetracycline capsules ({q}); the gap is under 2 hours.',cTea:'Close to a meal; the gap is under 1 hour.',cLate:'Less than 3 hours before bedtime.',iProt:'No protein within 2 hours after physiotherapy.',
+rulesH:'The evidence-based rules Jadwali applies',r1:'Esomeprazole at least 1 h before a meal, per its label. If the doctor prescribes omeprazole with Pylera, the Pylera label places it with the capsules after meals; Jadwali follows the prescription.',r2:'Quadruple capsules after the three meals and at bedtime, with a full glass of water, for {d} per the ACG 2024 guideline.',r3:'The label says dairy, calcium and iron must not be taken with the capsules; Jadwali keeps a 2-hour safety margin.',r4:'Tea and coffee at least 1 h away from meals.',r5:'25–40 g protein per meal, and a protein snack within 1–2 h after physiotherapy.',r6:'Last meal 3 h before bed, with the bed head raised.',});
+
+Object.assign(T.ar,{take:'أخذتها',taken:'تم',dosesToday:'جرعات اليوم',dayDoneChip:'اكتمل اليوم',pts:'نقطة',
+packH:'رحلة الـ14 يوماً',packP:'كل فقاعة يوم علاج، وتمتلئ عندما تأخذ كل جرعات اليوم. اضغط على أي يوم لفتحه.',
+stPts:'النقاط',stStreak:'أيام متتالية',stAdh:'الالتزام بالجرعات',sampleP:'تقدم الأيام 1–4 تجريبي للعرض.',resetP:'ابدأ من الصفر',
+badgesH:'الأوسمة',b1:'اليوم الكامل الأول',b1d:'أكمل كل جرعات يوم واحد',b2:'ثلاثة أيام متتالية',b2d:'3 أيام كاملة دون انقطاع',b3:'نصف الطريق',b3d:'7 أيام كاملة',b4:'بطل الـ14 يوماً',b4d:'أكمل العلاج كاملاً',b5:'خبير التوقيت',b5d:'أجب عن كل أسئلة التحدي صحيحاً',
+cureH:'العدّ التنازلي لاختبار الشفاء',cureU:'يوماً',cureL:'حتى أقرب موعد لاختبار التنفس',cureT:'العلاج',cureW:'4 أسابيع انتظار',cureX:'الاختبار',
+cureEnd:'آخر يوم علاج: {d}',cureDate:'أقرب موعد للاختبار: {d}',cureN1:'الاختبار بعد 4 أسابيع على الأقل من نهاية العلاج يؤكد زوال الجرثومة.',cureN2:'مثبط الحموضة قد يُخفي النتيجة، ويحدد طبيبك متى توقفه قبل الاختبار (عادةً أسبوعان).',curePpi:'يبدأ العدّ عند صرف علاج الجرثومة.',
+quizH:'هل أشرب الشاي الآن؟',quizP:'مواقف من يومك أنت. كل إجابة صحيحة +20 نقطة.',qOf:'سؤال {i} من {n}',qNext:'السؤال التالي',qFin:'عرض النتيجة',qRight:'إجابة صحيحة',qWrong:'ليست الإجابة الأفضل',
+qEnd:'نتيجتك',qGoalOk:'تحقق هدف التعليم بالإرجاع (teach-back): 100%',qGoalNo:'الهدف 100%. راجع الشرح وأعد المحاولة.',qRetry:'أعد التحدي',qBest:'أفضل نتيجة: {b} من {n}',qDay:'اليوم 5',
+toastDay:'اكتمل اليوم {n}! +30 نقطة',toastBadge:'وسام جديد: {b}',
+qz_ppi_a:'الآن على معدة فارغة، والفطور بعد ساعة',qz_ppi_b:'مع الفطور حتى لا يؤذي المعدة',qz_ppi_c:'بعد الفطور مع كوب الشاي',
+qz_dairy:'أخذت الكبسولات الساعة {a}، وتشتهي كوب لبن الآن. ماذا تفعل؟',qz_dairy_a:'أنتظر حتى {b} على الأقل، أو أجعله في وجبة خفيفة بعيدة عن الكبسولات',qz_dairy_b:'أشربه الآن، فاللبن يهدّئ المعدة',qz_dairy_c:'أخلطه بالماء ليخف أثره',
+qz_tea:'انتهيت من الغداء للتو، وقُدّم لك شاي. ما الأفضل؟',qz_tea_a:'أؤجله إلى {a} أو بعدها',qz_tea_b:'أشربه الآن ليساعد على الهضم',qz_tea_c:'أضيف له حليباً ليصبح أخف',
+qz_prot:'انتهت جلسة العلاج الطبيعي. ماذا تأكل خلال الساعة القادمة؟',qz_protD:'في الأيام التي فيها جلسة علاج طبيعي، ماذا تأكل خلال الساعة التي تليها؟',qz_prot_a:'وجبة بروتين خفيفة: {x}',qz_prot_b:'لا شيء حتى العشاء',qz_prot_c:'شاي مع حلى',
+qz_late:'موعد نومك {a}. ما آخر وقت مناسب للعشاء؟',qz_late_c:'لا يهم ما دامت الوجبة صحية',
+qz_bf:'أي فطور يناسب أيام العلاج الرباعي؟',qz_bf_a:'بيض + فول + خبز بر',qz_bf_b:'خبز + جبن + كوب حليب',qz_bf_c:'فطائر مقلية + شاي بالحليب',qz_bf_e:'جرعة التتراسيكلين تأتي بعد الفطور، والجبن والحليب يمنعان امتصاصها، والمقلي يزيد الحرقة. البيض والفول يعطيان بروتيناً جيداً بدون ألبان.',
+
+qz_miss:'تذكرت الآن أنك نسيت كبسولات الغداء. ماذا تفعل؟',qz_miss_a:'لا أضاعف الجرعة، وأكمل مواعيدي المعتادة',qz_miss_b:'آخذ جرعتين مع العشاء',qz_miss_c:'أوقف العلاج وأبدأ من جديد غداً',qz_miss_e:'مضاعفة الجرعة تزيد الأعراض الجانبية دون فائدة. أكمل جدولك، وإذا تكرر النسيان أخبر طبيبك أو الصيدلي.',
+qz_bed:'جرعة قبل النوم: كيف تأخذها؟',qz_bed_a:'وأنا جالس مع كوب ماء كامل، ولا أستلقي مباشرة',qz_bed_b:'مع رشفة ماء ثم أنام فوراً',qz_bed_c:'مع كوب حليب دافئ',
+qz_stop:'في اليوم الخامس اختفت الحرقة. هل توقف الكبسولات؟',qz_stop_a:'لا، أكمل 14 يوماً كاملة',qz_stop_b:'نعم، فالأعراض اختفت',qz_stop_c:'أقلل الجرعة إلى النصف',qz_stop_e:'اختفاء الأعراض لا يعني زوال الجرثومة. التوقف المبكر يسبب فشل العلاج ويزيد المقاومة، وقد فشل العلاج السابق مرة.'});
+Object.assign(T.en,{take:'Taken?',taken:'Done',dosesToday:'Today’s doses',dayDoneChip:'Day complete',pts:'pts',
+packH:'The 14-day journey',packP:'Each bubble is a treatment day; it fills when all of that day’s doses are taken. Tap a day to open it.',
+stPts:'Points',stStreak:'Day streak',stAdh:'Dose adherence',sampleP:'Progress for days 1–4 is sample data for the demo.',resetP:'Start from zero',
+badgesH:'Badges',b1:'First full day',b1d:'Take every dose of one day',b2:'Three in a row',b2d:'3 complete days without a gap',b3:'Halfway',b3d:'7 complete days',b4:'14-day champion',b4d:'Finish the whole course',b5:'Timing expert',b5d:'Answer every challenge question correctly',
+cureH:'Countdown to the test of cure',cureU:'days',cureL:'until the earliest breath test',cureT:'Treatment',cureW:'4-week wait',cureX:'Test',
+cureEnd:'Last treatment day: {d}',cureDate:'Earliest test date: {d}',cureN1:'Testing at least 4 weeks after treatment confirms the infection is gone.',cureN2:'An acid blocker can mask the result; your doctor decides when to pause it before the test (usually 2 weeks).',curePpi:'The countdown starts once eradication therapy is prescribed.',
+quizH:'Can I drink tea now?',quizP:'Situations from your own day. Each correct answer earns 20 points.',qOf:'Question {i} of {n}',qNext:'Next question',qFin:'See result',qRight:'Correct',qWrong:'Not the best choice',
+qEnd:'Your score',qGoalOk:'Teach-back goal met: 100%',qGoalNo:'The goal is 100%. Review the explanations and try again.',qRetry:'Play again',qBest:'Best score: {b} of {n}',qDay:'Day 5',
+toastDay:'Day {n} complete! +30 points',toastBadge:'New badge: {b}',
+qz_ppi_a:'Now, on an empty stomach; breakfast 1 h later',qz_ppi_b:'With breakfast so it is gentler',qz_ppi_c:'After breakfast with tea',
+qz_dairy:'You took the capsules at {a} and want a glass of laban now. What do you do?',qz_dairy_a:'Wait until at least {b}, or have it as a snack away from the capsules',qz_dairy_b:'Drink it now, laban soothes the stomach',qz_dairy_c:'Dilute it with water to weaken the effect',
+qz_tea:'You just finished lunch and are offered tea. What is best?',qz_tea_a:'Delay it until {a} or later',qz_tea_b:'Drink it now to help digestion',qz_tea_c:'Add milk to make it lighter',
+qz_prot:'Your physiotherapy session just ended. What do you eat in the next hour?',qz_protD:'On days you have a physiotherapy session, what do you eat in the hour after it?',qz_prot_a:'A protein snack: {x}',qz_prot_b:'Nothing until dinner',qz_prot_c:'Tea with sweets',
+qz_late:'Your bedtime is {a}. What is the latest good time for dinner?',qz_late_c:'It doesn’t matter if the meal is healthy',
+qz_bf:'Which breakfast suits the quadruple-therapy days?',qz_bf_a:'Eggs + foul + brown bread',qz_bf_b:'Bread + cheese + a glass of milk',qz_bf_c:'Fried pastries + milk tea',qz_bf_e:'The tetracycline dose follows breakfast, and cheese and milk block its absorption; fried food worsens heartburn. Eggs and foul give good protein without dairy.',
+
+qz_miss:'You just realised you missed the lunch capsules. What do you do?',qz_miss_a:'Don’t double up; continue my usual times',qz_miss_b:'Take two doses with dinner',qz_miss_c:'Stop and restart tomorrow',qz_miss_e:'Doubling up adds side effects without benefit. Continue your schedule, and tell your doctor or pharmacist if you keep missing doses.',
+qz_bed:'Bedtime dose: how do you take it?',qz_bed_a:'Sitting up with a full glass of water, not lying down straight away',qz_bed_b:'With a sip of water, then straight to bed',qz_bed_c:'With a glass of warm milk',
+qz_stop:'On day 5 your heartburn is gone. Do you stop the capsules?',qz_stop_a:'No, I finish all 14 days',qz_stop_b:'Yes, the symptoms are gone',qz_stop_c:'I halve the dose',qz_stop_e:'Feeling better does not mean the bacteria are gone. Stopping early causes treatment failure and resistance, and the previous course already failed once.'});
+
+Object.assign(T.ar,{afterWake:'بعد الاستيقاظ',askH:'أسئلة شائعة',askP:'أسئلة يكثر طرحها أثناء العلاج. اضغط على أي سؤال لترى إجابته حسب خطتك.',nowL:'الوقت الآن',nextL:'التالي',inMin:'بعد {m}',
+nightL:'وقت النوم الآن. أول موعد صباحاً: {x} الساعة {t}.',canTea:'شاي أو قهوة',canDairy:'لبن أو حليب',okNow:'مسموح الآن',waitTo:'انتظر حتى {t}',noToday:'ليس اليوم',
+
+askNote:'جدولي يجيب من خطتك ولا يغيّر أي جرعة حددها طبيبك. عند الشعور بأعراض مثل (قيء دم، براز أسود، دوخة، ضيق تنفس) يُرجى الذهاب لأقرب طوارئ.',
+chips:['هل أشرب الشاي الآن؟','هل أشرب لبن الآن؟','عندي حرقة، ماذا أفعل؟','نسيت جرعة، ماذا أفعل؟','تحسّنت، هل أوقف العلاج؟','متى أعمل اختبار الشفاء؟','متى آخر وقت للعشاء؟','عندي إمساك','عندي غثيان','عندي إسهال، ماذا أفعل؟','أشعر بطعم معدني في فمي، هل هذا طبيعي؟','كم أحتاج بروتين؟'],
+noAns:'لا أملك إجابة مبنية على خطتك لهذا السؤال. اسأل أخصائي التغذية العلاجية أو طبيبك، أو جرّب أحد الأسئلة المقترحة.',
+
+
+
+
+});
+Object.assign(T.en,{afterWake:'After you wake up',askH:'Common questions',askP:'Questions people often ask during treatment. Tap one to see the answer for your plan.',nowL:'Time now',nextL:'Next',inMin:'in {m}',
+nightL:'It is sleep time. First item in the morning: {x} at {t}.',canTea:'Tea or coffee',canDairy:'Laban or milk',okNow:'OK now',waitTo:'Wait until {t}',noToday:'Not today',
+
+askNote:'Jadwali answers from your plan and never changes a dose your doctor prescribed. If you have symptoms such as vomiting blood, black stool, dizziness or shortness of breath, please go to the nearest emergency department.',
+chips:['Can I drink tea now?','Can I have laban now?','I have heartburn, what can I do?','I missed a dose, what now?','I feel better. Can I stop treatment?','When is my test of cure?','Latest time for dinner?','I’m constipated','I feel nauseous','I have diarrhoea, what can I do?','I have a metallic taste. Is that normal?','How much protein do I need?'],
+noAns:'I don’t have a plan-based answer for that. Ask your clinical dietitian or doctor, or try a suggested question.',
+
+
+
+
+});
+
+Object.assign(T.ar,{
+
+
+
+
+ppi1:'مرة يومياً قبل الفطور',ppi2:'مرتين قبل الفطور والعشاء',
+no:'لا',
+d14:'14 يوماً',
+
+and:' + ',
+
+
+
+
+
+preStart:'تبدأ الخطة {d}، بعد {n} أيام. هذا جدولك المتوقع.',preStart1:'تبدأ الخطة غداً، {d}. هذا جدولك المتوقع.',noMeds:'لا توجد أدوية مجدولة. حدّد العلاج في الإعداد عند صرفه.',noMedsP:'يبدأ تتبع الجرعات عند تحديد العلاج في الإعداد.',
+packH:'رحلة العلاج',b4:'بطل العلاج',b4d:'أكمل العلاج كاملاً',
+qz_stop:'في اليوم الخامس اختفت الحرقة. هل توقف المضادات الحيوية؟',qz_stop_a:'لا، أكمل العلاج كاملاً ({d})',
+freshNote:'يصفّر الجرعات والنقاط والأوسمة ولعبة التحدي وسجل الأعراض، ويبدأ من اليوم 1. يبقى العلاج وتاريخ البدء وبيانات المريض كما هي.',freshDone:'تم التصفير. الخطة تبدأ من اليوم 1 بتاريخ البدء المحدد.'});
+Object.assign(T.en,{
+
+
+
+
+ppi1:'Once daily before breakfast',ppi2:'Twice, before breakfast and dinner',
+no:'No',
+d14:'14 days',
+
+and:' + ',
+
+
+
+
+
+preStart:'The plan starts {d}, in {n} days. This is your expected schedule.',preStart1:'The plan starts tomorrow, {d}. This is your expected schedule.',noMeds:'No medicines scheduled. Set the treatment in Setup once prescribed.',noMedsP:'Dose tracking starts once the treatment is set in Setup.',
+packH:'Treatment journey',b4:'Course champion',b4d:'Finish the whole course',
+qz_stop:'On day 5 your heartburn is gone. Do you stop the antibiotics?',qz_stop_a:'No, I finish the whole course ({d})',
+freshNote:'Clears doses, points, badges, the challenge, and the symptom log, and starts at day 1. The treatment, start date and patient details stay as they are.',freshDone:'Reset done. The plan starts at day 1 on the set start date.'});
+function CX(){return {ppi:2,tet:1,metro:0,clari:0,amox:0,levo:0,aug:0}}
+const hasTet=()=>!!CX().tet;
+const hasAbx=()=>{const c=CX();return !!(c.tet||c.metro||c.aug||c.clari||c.amox||c.levo)};
+const DUR=()=>14;
+const durTxt=()=>t('d14');
+function calDiff(){const s=new Date((S.rx.start||'')+'T00:00'),n=new Date();if(isNaN(s))return null;n.setHours(0,0,0,0);return Math.round((n-s)/864e5)}
+function doseLineTxt(){return [ppiFull()+' ×2'+t('comma')+t('pw_'+ppiTim()+'2'),t('dl_tetP')].join(' · ')}
+
+const KEY='jadwali-v1';
+const DGI=()=>({"1":{hb:3,reg:1,night:1,tr:['fat','late'],se:['nau']},"2":{hb:1,reg:0,night:0,tr:['coffee'],se:['taste','dark']},"3":{hb:2,reg:1,night:0,tr:['fat'],se:['taste']}});
+const DLOG=()=>JSON.parse(JSON.stringify({"1":{ppi1:1,ppi2:1,asp:1,q1:1,q2:1,q4:1},"2":{ppi1:1,ppi2:1,asp:1,q1:1,q2:1,q3:1,q4:1},"3":{ppi1:1,ppi2:1,asp:1,q1:1,q2:1,q3:1,q4:1},"4":{ppi1:1,asp:1,q1:1}}));
+const demo=l=>({lang:l,tab:'setup',step:0,mode:'after',day:4,ov:{},log:DLOG(),qz:{i:0,ans:{},best:0},simT:'',menu:{pr:null,ca:null,days:{}},gi:DGI(),food:{"4":{bf:1,lu:1,di:1,x:{}}},p:{name:T[l].demoName,sex:'m',age:33,ht:174,wt:77},d:{wake:'06:30',bf:'07:30',lu:'13:30',di:'21:30',sl:'23:30',phOn:false,ph:'17:00'},rx:{reg:'bq',dur:14,start:'2026-12-01',ppiN:'eso',ppiNm:'',ppiDose:'',ppiT:'auto',bqF:'pylera'},v2:1,h:{tea:'after',cups:3,dairy:'meals'}});
+let S=demo('ar');
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.p&&v.d)S=v}catch(e){}
+const fill=()=>{const D=demo(S.lang);S.rx=S.rx||D.rx;S.rx.dur=14;Object.assign(S.rx,{reg:'bq',bqF:'pylera',ppiN:'eso',ppiNm:'',ppiDose:'',ppiT:'auto'});S.simT='';if(S.tab==='dash')S.tab='today';if(S.d)S.d.phOn=false;for(const [k,v] of [['ppiN','eso'],['ppiNm',''],['ppiDose',''],['ppiT','auto'],['bqF','pylera']])if(S.rx[k]==null)S.rx[k]=v;if(!S.rx.dur)S.rx.dur=14;if(S.log==null){S.log=D.log;S.day=4}for(const k of ['tab','mode','day','ov','qz','simT','menu','gi','food'])if(S[k]==null)S[k]=D[k]};fill();
+
+const $=id=>document.getElementById(id);
+const t=k=>T[S.lang][k]??k;
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const a=p.split('.');a.slice(0,-1).reduce((o,k)=>o[k],S)[a.at(-1)]=v};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mins=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return ((h||0)*60+(m||0))%1440};
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h+' '+t('hr')+(r?' '+r+' '+t('min'):'')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=['s1','s2','s3','s4','s5'],TABS=['setup','today','plate','gut','play','ask'],LIVE=TABS;
+
+function calc(){
+  const n=k=>Number(S.p[k])||0;
+  const mif=10*n('wt')+6.25*n('ht')-5*n('age')+(S.p.sex==='m'?5:-161);
+  const kcal=mif>0?Math.round(mif*1.2*1.1/100)*100:0;
+  const prot=Math.round(n('wt')*1.6/5)*5;
+  const w0=n('wt'),fr=w0<=10?100*w0:w0<=20?1000+50*(w0-10):1500+20*(w0-20),fluid=(Math.round(fr/100)/10).toFixed(1);
+  const doses=plan('after').I.filter(x=>MEDK.includes(x.k)).length;
+  const flags=[];
+  if(S.h.tea==='with'||S.h.tea==='after')flags.push(['fTeaH',t('fTea')]);
+  if(hasTet()&&S.h.dairy==='meals')flags.push(['fDairyH',t('fDairy')]);
+  const gap=(mins(S.d.sl)-mins(S.d.di)+1440)%1440;
+  if(gap<180)flags.push(['fLateH',t('fLate').replace('{g}',dur(gap))]);
+  return {kcal,prot,fluid,doses,flags};
+}
+function summary(){
+  renderCal();
+  const rf=$('rxFix');if(rf)rf.innerHTML=`<b>${esc(t('bq'))}</b><ul>${doseLineTxt().split(' · ').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  const c=calc(),f=x=>x?x.toLocaleString('en-US'):'—';
+  const tile=(l,v,u,m,sub)=>`<div class="t${m?' m':''}"><span>${t(l)}</span><b>${v}<small>${t(u)}</small></b>${sub?`<i>${sub}</i>`:''}</div>`;
+  const DK={ppi:'dk_ppi',quad:'dk_quad'},cnt={};plan('after').I.filter(x=>MEDK.includes(x.k)).forEach(x=>{const k=DK[x.k];cnt[k]=(cnt[k]||0)+1});
+  const dsub=Object.entries(cnt).map(([k,n],i)=>`<span>${i?'+ ':''}${esc(t(k))} ×${n}</span>`).join(' ');
+  $('targets').innerHTML=tile('kcal',f(c.kcal),'kcalU')+tile('prot',f(c.prot),'protU')+tile('fluid',c.fluid,'fluidU')+tile('doses',c.doses,'dosesU',1,c.doses?dsub:'');
+  $('doseLine').textContent=doseLineTxt();
+  $('flagH').textContent=c.flags.length?t('flagsH')+' ('+c.flags.length+')':t('okH');
+  $('basis').innerHTML=basisLines(basisOf()).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('flags').innerHTML=c.flags.length?c.flags.map(([h,x])=>`<li><b>${esc(t(h))}</b>${esc(x)}</li>`).join(''):`<li class="ok"><b>${esc(t('okH'))}</b>${esc(t('okT'))}</li>`;
+}
+
+/* ---------- scheduling engine (minutes counted from wake-up) ---------- */
+const W0=()=>mins(S.d.wake);
+const rel=c=>(mins(c)-W0()+1440)%1440;
+const abs=r=>((Math.round(r)+W0())%1440+1440)%1440;
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const clk=r=>hm(abs(r));
+const q15=x=>Math.round(x/15)*15;
+const ORD={wake:0,ppi:1,meal:2,quad:4,phys:5,tea:6,dairy:6,prot:6,sleep:9};
+const COL={wake:'var(--ink)',sleep:'var(--sleep)',phys:'var(--phys)',meal:'var(--meal)',ppi:'var(--med)',quad:'var(--med)',tea:'var(--tea)',dairy:'var(--dairy)',prot:'var(--meal)'};
+const RULES=[['r1','AstraZeneca, 2008; H2-Pharma, 2025'],['r2','H2-Pharma, 2025; Chey et al., 2024; Alsohaibani et al., 2023'],['r3','H2-Pharma, 2025'],['r4','Ahmad Fuzi et al., 2017'],['r5','Tipton, 2015; Weimann et al., 2017'],['r6','Katz et al., 2022']];
+function base(){
+  const b=rel(S.d.bf),l=rel(S.d.lu),d=rel(S.d.di),z=rel(S.d.sl),p=S.d.phOn?rel(S.d.ph):null;
+  return {b,l,d,z,p,ok:b<l&&l<d&&d<z&&(p===null||(p>0&&p<z))};
+}
+function near(tg,test,lo,hi){for(let o=0;o<=900;o+=15)for(const r of (o?[tg+o,tg-o]:[tg]))if(r>=lo&&r<=hi&&test(r))return r;return null}
+function plan(mode){
+  let {b,l,d,z,p}=base();const C0=CX(),bq=!!C0.tet,I=[],adj=[];
+  const add=(id,k,r,o={})=>I.push({id,k,r,...o});
+  add('wake','wake',0);if(p!==null)add('phys','phys',p);add('sleep','sleep',z);
+  const n=S.h.tea==='none'?0:Math.min(4,Math.max(0,Math.round(+S.h.cups)||0));
+  if(mode==='before'){
+    const md=S.h.dairy==='meals',ms=[b,l,d];
+    ['bf','lu','di'].forEach((m,i)=>add(m,'meal',ms[i],{meal:m,dairy:md}));
+    if(C0.ppi>=1)add('ppi1','ppi',b,{meal:'bf',with:1});if(C0.ppi>=2)add('ppi2','ppi',d,{meal:'di',with:1});
+    if(bq){add('q1','quad',b,{meal:'bf',with:1});add('q2','quad',l,{meal:'lu',with:1});add('q3','quad',d,{meal:'di',with:1});add('q4','quad',z-15,{bed:1})}
+    const mids=[q15((b+l)/2),q15((l+d)/2),q15(l+75),q15(b+75)];
+    for(let i=0;i<n;i++){const r=S.h.tea==='with'?(i<3?ms[i]:mids[i-3]):S.h.tea==='after'?(i<3?ms[i]+20:mids[i-3]):mids[i];add('t'+i,'tea',r,{habit:1})}
+    if(S.h.dairy==='snack')add('dairy','dairy',q15((b+l)/2)+30,{dairy:1});
+  }else{
+    const PG=ppiGap(),PT=ppiTim();if(C0.ppi>=1&&b<PG){adj.push(['mv','bf',b,PG]);b=PG}
+    if(z-d<180){const nd=Math.floor((z-180)/15)*15;if(nd>l+120){adj.push(['mv','di',d,nd]);d=nd}}
+    ['bf','lu','di'].forEach((m,i)=>add(m,'meal',[b,l,d][i],{meal:m,dairy:!bq&&S.h.dairy==='meals'}));
+    if(C0.ppi>=1)add('ppi1','ppi',PT==='after'?b+30:b-PG,{meal:'bf',af:PT==='after'?1:0});if(C0.ppi>=2)add('ppi2','ppi',PT==='after'?d+30:d-PG,{meal:'di',af:PT==='after'?1:0});
+    if(bq){add('q1','quad',b+30,{meal:'bf'});add('q2','quad',l+30,{meal:'lu'});add('q3','quad',d+30,{meal:'di'});add('q4','quad',z-15,{bed:1})}
+    const Q=I.filter(x=>x.k==='quad').map(x=>x.r),farQ=r=>Q.every(q=>Math.abs(q-r)>=120);
+    const clear=r=>I.every(x=>x.k==='wake'||x.k==='sleep'||Math.abs(x.r-r)>=20);
+    const wantD=S.h.dairy!=='none';
+    let pr=p!==null?p+45:near(q15((l+d)/2),clear,l+60,d-60);if(pr==null)pr=q15((l+d)/2);
+    const prO=fBy('pr',S.menu&&S.menu.pr)||FOOD.pr[wantD&&(!bq||farQ(pr))?0:1];
+    add('prot','prot',pr,{dairy:!!prO.d,edit:1,post:p!==null,opt:prO.id});
+    if(bq){
+      const caO=fBy('ca',S.menu&&S.menu.ca)||FOOD.ca[wantD?0:1];
+      const r=near(q15((b+l)/2),x=>farQ(x)&&clear(x),b+30,d-30);
+      if(r!=null)add('ca','dairy',r,{dairy:1,edit:1,ca:1,opt:caO.id});else adj.push(['noCa']);
+      if(S.h.dairy==='meals'){const dx=prO.d?pr:r;if(dx!=null)adj.push(['dairy',dx])}
+    }
+    const tg=[q15((b+l)/2),l+90,q15((l+90+d-60)/2),b+75],placed=[];
+    for(let i=0;i<n;i++){const r=near(tg[i],x=>[b,l,d].every(m=>Math.abs(m-x)>=60)&&clear(x)&&placed.every(s=>Math.abs(s-x)>=90),b+60,d-60);if(r==null)break;placed.push(r);add('t'+i,'tea',r,{edit:1})}
+    if(placed.length&&(S.h.tea==='with'||S.h.tea==='after'))adj.push(['tea',placed.slice().sort((x,y)=>x-y)]);
+    if(placed.length<n)adj.push(['teaLess',n,placed.length]);
+    for(const x of I)if(x.edit&&S.ov[x.id]!=null)x.r=S.ov[x.id];
+  }
+  I.sort((x,y)=>x.r-y.r||ORD[x.k]-ORD[y.k]);
+  return {I,adj};
+}
+function check(I){
+  const C={},put=(x,c,ref,info)=>(C[x.id]??=[]).push({c,ref,info});
+  const M=I.filter(x=>x.k==='meal'),Q=I.filter(x=>x.k==='quad');
+  for(const x of I){
+    if(x.k==='ppi'&&ppiTim()!=='after'){const nx=M.filter(m=>m.r>=x.r-10).sort((a,b)=>a.r-b.r)[0];if(nx&&nx.r-x.r<ppiGap())put(x,ppiGap()>=60?'cPpi':'cPpi30')}
+    if(x.dairy){const q=Q.find(q=>Math.abs(q.r-x.r)<120);if(q)put(x,'cDairy',q)}
+    if(x.k==='tea'&&M.some(m=>Math.abs(m.r-x.r)<60))put(x,'cTea');
+  }
+  const z=I.find(x=>x.k==='sleep'),last=M.reduce((a,m)=>m.r>a.r?m:a,M[0]);
+  if(z&&last&&z.r-last.r<180)put(last,'cLate');
+  const ph=I.find(x=>x.k==='phys');
+  if(ph&&!I.some(x=>(x.k==='prot'||x.k==='dairy')&&x.r>ph.r&&x.r<=ph.r+120))put(ph,'iProt',null,1);
+  return C;
+}
+const hard=a=>(a||[]).filter(c=>!c.info);
+function fixFor(x,I){const z=I.find(y=>y.k==='sleep').r,ph=I.find(y=>y.k==='phys'),ok=r=>!hard(check(I.map(y=>y.id===x.id?{...y,r}:y))[x.id]).length;
+  if(x.k==='prot'&&x.post&&ph){const r=near(ph.r+45,ok,ph.r+15,ph.r+120);if(r!=null)return r}
+  return near(x.r,ok,30,z-60)}
+function txt(x,mode){
+  const k=x.k,ML=m=>t(m+'L'),bq=hasTet();let ti='',su='',wh='';
+  if(k==='wake')ti=t('wake');
+  if(k==='sleep'){ti=t('sl');su=t('s_sleep');wh=t('w_sleep')}
+  if(k==='phys'){ti=t('ph');su=t('s_phys')}
+  if(k==='ppi'){const PT=ppiTim();ti=L2('i_ppiN',{n:ppiFull()});su=(x.with?t('s_ppiB'):PT==='b60'?t('s_ppi'):PT==='b30'?t('s_ppi30'):(hasTet()&&(S.rx.bqF||'pylera')==='pylera'?t('s_ppiAP'):t('s_ppiA'))).replace('{m}',ML(x.meal));wh=t('w_ppi_'+PT)}
+  if(k==='meal'){ti=t(x.meal);const dm=dayMenu(S.day)[x.meal];su=mode==='before'?(x.dairy?t('s_withDairy'):''):[fName(dm),L2('protG',{p:dm.p}),bq?t('s_noDairy'):''].filter(Boolean).join(' · ');wh=t('w_meal')+(bq&&mode!=='before'?t('w_mealQ'):'')}
+  if(k==='quad'){ti=t('i_quad');su=t((S.rx.bqF||'pylera')==='pylera'?'f_py':'f_sep')+' · '+(x.bed?t('s_qBed'):t(x.with?'s_qW':'s_qA').replace('{m}',ML(x.meal)));wh=t('w_quad')}
+  if(k==='tea'){ti=t('i_tea');su=t(x.habit?'s_teaB':'s_teaA');wh=t('w_tea')}
+  if(k==='dairy'){if(x.ca){const o=fBy('ca',x.opt);ti=t('i_ca');su=fName(o)+' · '+L2('caMg',{c:o.ca});wh=t('w_ca')}else{ti=t('i_dairy');su=t('s_dairy');wh=t('w_dairy')}}
+  if(k==='prot'){const o=fBy('pr',x.opt);ti=t(x.post?'i_protP':'i_prot');su=o?fName(o)+' · '+L2('protG',{p:o.p}):t(x.dairy?'s_protL':'s_protE');wh=t(x.post?'w_prot':'w_protS')+(x.dairy&&bq?' '+t('w_dairy'):'')}
+  return {ti,su,wh};
+}
+function adjTxt(a){
+  const ar=t('arrow');
+  if(a[0]==='mv')return `<b>${esc(t(a[1]))}</b>: ${clk(a[2])} ${ar} ${clk(a[3])}`;
+  if(a[0]==='tea')return `<b>${esc(t('i_tea'))}</b>: ${esc(t(S.h.tea==='with'?'teaWith':'teaAfter'))} ${ar} ${a[1].map(clk).join(t('comma'))}`;
+  if(a[0]==='dairy')return `<b>${esc(t('i_dairy'))}</b>: ${esc(t('dMeals'))} ${ar} ${clk(a[1])}`;
+  if(a[0]==='noDairy')return esc(t('a_noDairy'));
+  if(a[0]==='noCa')return esc(t('a_noCa'));
+  return esc(t('a_teaLess').replace('{n}',a[1]).replace('{m}',a[2]));
+}
+function item(x,C,I,mode){
+  const {ti,su,wh}=txt(x,mode),cs=C[x.id]||[],hb=hard(cs).length,c=x.k==='prot'&&x.dairy?'var(--dairy)':COL[x.k];
+  let conf=cs.map(k=>`<div class="conf${k.info?' info':''}">${esc(t(k.c).replace('{q}',k.ref?clk(k.ref.r):''))}</div>`).join('');
+  if(mode==='after'&&x.edit&&hb){const f=fixFor(x,I);if(f!=null)conf+=`<button class="fix" type="button" data-fix="${x.id}" data-r="${f}">${esc(t('moveTo').replace('{t}',clk(f)))}</button>`}
+  const ed=mode==='after'&&x.edit?`<label class="ed"><span>${esc(t('editT'))}</span><input type="time" data-ov="${x.id}" value="${clk(x.r)}"></label>`:'';
+  const why=wh?`<details class="why"><summary>${esc(t('why'))}</summary><p>${esc(wh)}</p></details>`:'';
+  const tk=mode==='after'&&MEDK.includes(x.k)?(S.log?.[S.day]?.[x.id]?`<button type="button" class="tick on" data-tick="${x.id}" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(t('taken'))}</button>`:`<button type="button" class="tick" data-tick="${x.id}" aria-pressed="false">${esc(t('take'))}</button>`):'';
+  return `<li${hb?' class="bad"':''}><time>${clk(x.r)}</time><span class="rail"><i class="dot" style="--c:${c}"></i></span><div class="bd"><div class="hd"><b>${esc(ti)}</b>${tk}</div>${su?`<span>${esc(su)}</span>`:''}${conf}${ed}${why}</div></li>`;
+}
+function renderToday(){
+  const B=base(),tb=$('tbody'),N=DUR();
+  S.day=Math.min(Math.max(1,S.day||1),N);
+  $('dayT').textContent=t('dayN').replace('{n}',S.day).replace('{t}',N);
+  let ds='';try{const dt=new Date(S.rx.start+'T12:00');if(!isNaN(dt)){dt.setDate(dt.getDate()+S.day-1);ds=dt.toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'})}}catch(e){}
+  $('dayD').textContent=ds;
+$('dprev').disabled=S.day<=1;$('dnext').disabled=S.day>=N;
+  $('dprev').setAttribute('aria-label',t('prevD'));$('dnext').setAttribute('aria-label',t('nextD'));
+  $('mB').textContent=t('modeB');$('mA').textContent=t('modeA');
+  $('mB').classList.toggle('on',S.mode==='before');$('mA').classList.toggle('on',S.mode!=='before');
+  
+  const PT1=ppiTim(),R1={b60:'AstraZeneca, 2008',after:'H2-Pharma, 2025',b30:''};
+  $('rules').innerHTML=RULES.map(([r,c])=>r==='r1'?[L2('r1_'+PT1,{n:ppiName()}),R1[PT1]]:r==='r2'?[L2('r2',{d:durTxt()}),c]:[t(r),c]).map(([x,c])=>`<li>${esc(x)}${c?`<cite>${esc(c)}</cite>`:''}</li>`).join('');
+  if(!B.ok){tb.innerHTML=`<div class="conf">${esc(t('err'))}</div><button class="btn" type="button" data-tab="setup" style="margin-top:12px">${esc(t('goSetup'))}</button>`;RING=ringSetup();draw();return}
+  const mode=S.mode==='before'?'before':'after',P=plan(mode),C=check(P.I);
+  const rv=P.I.filter(x=>['ppi','quad','meal','tea','dairy','prot'].includes(x.k));
+  const bad=rv.filter(x=>hard(C[x.id]).length).length,pct=rv.length?Math.round((rv.length-bad)/rv.length*100):100;
+  let h=`<div class="score"><div class="t ${bad?'bad':'good'}"><span>${esc(t('scC'))}</span><b>${bad}</b></div><div class="t ${pct<100?'bad':'good'}"><span>${esc(t('scP'))}</span><b>${pct}<small>%</small></b></div></div>`;
+  if(mode==='after'){const s=stats(),c=s.cnt(S.day),n=s.ids.length;h=`<div class="prog${s.comp(S.day)?' full':''}"><div><span>${esc(t('dosesToday'))}</span><b>${c}<small>/${n}</small></b>${s.comp(S.day)?`<em>${esc(t('dayDoneChip'))}</em>`:''}<strong>${s.pts.toLocaleString('en-US')} <small>${esc(t('pts'))}</small></strong></div><i><i style="width:${n?c/n*100:0}%"></i></i></div>`+h}
+  const cd0=calDiff();if(S.fresh&&cd0!=null&&cd0<0)h=`<p class="pre">${esc(L2(cd0===-1?'preStart1':'preStart',{d:fmtD(dateOf(0)),n:-cd0}))}</p>`+h;
+  if(!P.I.some(x=>MEDK.includes(x.k)))h+=`<p class="pre">${esc(t('noMeds'))}</p>`;
+  h+=`<p class="cap">${esc(t(mode==='before'?'capB':'capA'))}</p>`;
+  if(mode==='before'&&bad)h+=`<button class="btn pri" type="button" id="seeFix">${esc(t('seeFix'))}</button>`;
+  if(mode==='after'&&P.adj.length)h+=`<h3>${esc(t('adjH'))}</h3><ul class="adj">${P.adj.map(a=>`<li>${adjTxt(a)}</li>`).join('')}</ul>`;
+  if(mode==='after'&&Object.keys(S.ov).length)h+=`<button class="link" type="button" id="restore">${esc(t('restore'))}</button>`;
+  h+=`<ol class="tl">${P.I.map(x=>item(x,C,P.I,mode)).join('')}</ol>`;
+  tb.innerHTML=h;RING=ringPlan(P.I,C);draw();renderCal();
+}
+
+
+/* ---------- stage 3: progress, badges, quiz ---------- */
+const MEDK=['ppi','quad'];
+const medIds=()=>plan('after').I.filter(x=>MEDK.includes(x.k)).map(x=>x.id);
+function stats(){
+  const ids=medIds(),L=S.log||{},cnt=d=>ids.filter(id=>L[d]?.[id]).length,comp=d=>ids.length>0&&cnt(d)===ids.length;
+  let taken=0,cd=0,run=0,maxRun=0;
+  for(let d=1;d<=DUR();d++){taken+=cnt(d);if(comp(d)){cd++;run++;maxRun=Math.max(maxRun,run)}else run=0}
+  let streak=0;for(let d=comp(S.day)?S.day:S.day-1;d>=1&&comp(d);d--)streak++;
+  const past=S.day-1,adh=past>0?Math.round(Array.from({length:past},(_,i)=>cnt(i+1)).reduce((a,b)=>a+b,0)/(ids.length*past)*100):null;
+  const pts=taken*10+cd*30+(S.qz?.best||0)*20,pastTaken=Array.from({length:Math.max(0,past)},(_,i)=>cnt(i+1)).reduce((a,b)=>a+b,0);
+  return {ids,cnt,comp,taken,cd,maxRun,streak,adh,pts,past,pastTaken,pastSched:ids.length*Math.max(0,past),todayC:cnt(S.day),todayN:ids.length};
+}
+const BADGES=[['b1',s=>s.cd>=1],['b2',s=>s.maxRun>=3],['b3',s=>s.cd>=7],['b4',s=>s.cd>=DUR()],['b5',()=>S.qz&&S.qz.best>0&&S.qz.best===quiz().length]];
+const earned=()=>{const s=stats();return BADGES.filter(([,f])=>f(s)).map(([k])=>k)};
+let toastT;
+function toast(msg){const el=$('toast');el.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 2h4l1 5-3 2zM17 2h-4l-1 5 3 2z" fill="#e3453b"/><circle cx="12" cy="15" r="7" fill="#ffd23f" stroke="#1a1408" stroke-width="1.5"/><path d="M12 11.5l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#1a1408"/></svg><span></span>`;el.querySelector('span').textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2800)}
+function dateOf(off){const dt=new Date(S.rx.start+'T12:00');if(isNaN(dt))return null;dt.setDate(dt.getDate()+off);return dt}
+const fmtD=(dt,o={weekday:'long',day:'numeric',month:'long'})=>dt?dt.toLocaleDateString(S.lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',o):'';
+function quiz(){
+  const P=plan('after').I,g=id=>P.find(x=>x.id===id),bq=hasTet(),abx=hasAbx(),q=[],L=(k,r={})=>Object.entries(r).reduce((s,[a,b])=>s.replace('{'+a+'}',b),t(k));
+  const add=(id,tag,p,o,e)=>q.push({id,tag,p,o,e});
+  if(CX().ppi>0){const PT=ppiTim(),nm=ppiName();if(PT==='after')add('ppi',clk(g('bf').r),L2('qz_ppiNA',{n:nm}),[t('qz_ppiA_a'),t('qz_ppiA_b'),t('qz_ppiA_c')],t('w_ppi_after'));else add('ppi',clk(0),L2('qz_ppiN',{n:nm}),[t(PT==='b60'?'qz_ppi_a':'qz_ppi30_a'),t('qz_ppi_b'),t('qz_ppi_c')],t('w_ppi_'+PT))}
+  if(bq){const q1=g('q1');add('dairy',clk(q1.r+30),L('qz_dairy',{a:clk(q1.r)}),[L('qz_dairy_a',{b:clk(q1.r+120)}),L('qz_dairy_b'),L('qz_dairy_c')],t('w_dairy'))}
+  const lu=g('lu');add('tea',clk(lu.r+20),L('qz_tea'),[L('qz_tea_a',{a:clk(lu.r+60)}),L('qz_tea_b'),L('qz_tea_c')],t('w_tea'));
+  if(bq)add('bf',clk(g('bf').r),L('qz_bf'),['qz_bf_a','qz_bf_b','qz_bf_c'].map(k=>L(k)),t('qz_bf_e'));
+  const ph=g('phys'),pr=g('prot');if(pr)add('prot',ph?clk(ph.r+45):t('ph'),L(ph?'qz_prot':'qz_protD'),[L('qz_prot_a',{x:fName(fBy('pr',pr.opt))}),L('qz_prot_b'),L('qz_prot_c')],t('w_prot'));
+  if(abx)add('miss',clk(lu.r+150),L('qz_miss'),['qz_miss_a','qz_miss_b','qz_miss_c'].map(k=>L(k)),t('qz_miss_e'));
+  const z=g('sleep').r;add('late',clk(z-240),L('qz_late',{a:clk(z)}),[clk(Math.floor((z-180)/15)*15),clk(z-60),L('qz_late_c')],t('w_sleep'));
+  if(bq)add('bed',clk(g('q4').r),L('qz_bed'),['qz_bed_a','qz_bed_b','qz_bed_c'].map(k=>L(k)),t('w_quad'));
+  if(abx)add('stop',t('qDay'),L('qz_stop'),[L('qz_stop_a',{d:durTxt()}),L('qz_stop_b'),L('qz_stop_c')],t('qz_stop_e'));
+  return q.map((x,i)=>{const n=x.o.length,rot=(i*2+1)%n,o=x.o.map((s,j)=>({s,ok:j===0}));return {...x,o:o.slice(rot).concat(o.slice(0,rot))}});
+}
+function renderQuiz(){
+  const Q=quiz(),z=S.qz,n=Q.length,el=$('quiz');
+  if(z.i>=n){const sc=Q.filter(x=>z.ans[x.id]?.[1]).length;
+    el.innerHTML=`<h2>${esc(t('quizH'))}</h2><div class="qend"><span>${esc(t('qEnd'))}</span><b>${sc}<small>/${n}</small></b></div><p class="qe ${sc===n?'okc':'badc'}">${esc(t(sc===n?'qGoalOk':'qGoalNo'))}</p><p class="cap">${esc(t('qBest').replace('{b}',z.best).replace('{n}',n))}</p><button class="btn pri" type="button" id="qretry">${esc(t('qRetry'))}</button>`;return}
+  const x=Q[z.i],a=z.ans[x.id];
+  const dots=Q.map((y,i)=>{const r=z.ans[y.id];return `<i class="${r?(r[1]?'r':'w'):i===z.i?'c':''}"></i>`}).join('');
+  el.innerHTML=`<div class="qhd"><h2>${esc(t('quizH'))}</h2><span>${esc(t('qOf').replace('{i}',z.i+1).replace('{n}',n))}</span></div><p class="cap">${esc(t('quizP'))}</p><div class="qdots">${dots}</div>
+  <div class="qtime"><b>${esc(x.tag)}</b><span>${esc(x.p)}</span></div>
+  <div class="qo">${x.o.map((o,j)=>`<button type="button" data-qo="${j}" ${a?'disabled':''} class="${a?(o.ok?'right':a[0]===j?'wrong':''):''}">${esc(o.s)}</button>`).join('')}</div>
+  ${a?`<div class="qe ${a[1]?'okc':'badc'}"><b>${esc(t(a[1]?'qRight':'qWrong'))}</b>${esc(x.e)}</div><button class="btn pri" type="button" id="qnext">${esc(t(z.i===n-1?'qFin':'qNext'))}</button>`:''}`;
+}
+function renderPlay(){
+  const s=stats(),bq=hasAbx(),N=DUR(),tile=(l,v,u,c)=>`<div class="t ${c||''}"><span>${esc(T[S.lang][l]!=null?t(l):l)}</span><b>${v}${u?`<small>${esc(u)}</small>`:''}</b></div>`;
+  $('pstats').innerHTML=tile('stPts',s.pts.toLocaleString('en-US'),t('pts'),'m')+tile('stStreak',s.streak)+tile(s.past>0?L2('stAdhD',{d:s.past===1?'1':'1–'+s.past}):'stAdh',s.adh==null?'—':s.adh,s.adh==null?'':'%',s.adh==null?'':s.adh===100?'good':s.adh<80?'bad':'');
+  $('blister').style.gridTemplateColumns=`repeat(${N===10?5:7},minmax(0,1fr))`;$('blister').innerHTML=(s.ids.length?'':`<p class="pre" style="grid-column:1/-1">${esc(t('noMedsP'))}</p>`)+Array.from({length:N},(_,i)=>{const d=i+1,c=s.cnt(d),p=s.ids.length?Math.round(c/s.ids.length*100):0;return `<button type="button" class="bl${s.comp(d)?' done':''}${d===S.day?' cur':''}" data-day="${d}" style="--p:${p}" aria-label="${esc(t('dayN').replace('{n}',d).replace('{t}',14))}: ${c}/${s.ids.length}"><span>${s.comp(d)?'✓':d}</span></button>`}).join('');
+  const E=earned();
+  $('badges').innerHTML=BADGES.map(([k])=>{const on=E.includes(k);return `<li class="${on?'on':''}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 2h7l2 9-6 4zM28 2h-7l-2 9 6 4z" fill="${on?'#e3453b':'var(--line)'}"/><circle cx="20" cy="25" r="12" fill="${on?'#ffd23f':'var(--soft)'}" stroke="${on?'#1a1408':'var(--line)'}" stroke-width="2"/><path d="M20 18.5l2 4 4.4.6-3.2 3 .8 4.4-4-2.1-4 2.1.8-4.4-3.2-3 4.4-.6z" fill="${on?'#1a1408':'var(--line)'}"/></svg><div><b>${esc(t(k))}</b><span>${esc(t(k+'d'))}</span></div></li>`}).join('');
+  const cur=dateOf(S.day-1),end=dateOf(N-1),test=dateOf(N-1+28),left=cur&&test?Math.round((test-cur)/864e5):null;
+  $('cure').innerHTML=!bq||left==null?`<h3>${esc(t('cureH'))}</h3><p class="cap">${esc(t('curePpi'))}</p>`:
+   `<h3>${esc(t('cureH'))}</h3><div class="cnum"><b>${left}</b><span>${esc(t('cureU'))} ${esc(t('cureL'))}</span></div>
+   <div class="cbar"><i class="ct" style="width:${N/(N+28)*100}%"></i><i class="cw" style="width:${28/(N+28)*100}%"></i><em style="inset-inline-start:${(S.day-.5)/(N+28)*100}%"></em></div><div class="cleg"><span style="width:${N/(N+28)*100}%">${esc(t('cureT'))}</span><span class="cwl">${esc(t('cureW'))}</span><span>${esc(t('cureX'))}</span></div>
+   <ul class="cl"><li>${esc(t('cureEnd').replace('{d}',fmtD(end)))}</li><li><b>${esc(t('cureDate').replace('{d}',fmtD(test)))}</b></li><li>${esc(t('cureN1'))}</li><li>${esc(t('cureN2'))}</li></ul>`;
+  renderFollow();renderQuiz();
+}
+/* ---------- calendar reminders (.ics) ---------- */
+function calHTML(){const n=medIds().length,st=dateOf(0);if(!n||!st||inClaude())return '';
+  return `<h3>${esc(t('calH'))}</h3><p class="cap">${esc(L2('calP',{n,d:fmtD(st,{day:'numeric',month:'long'})}))}</p><button type="button" class="btn pri" data-cal>${esc(t('calB'))}</button><p class="sample">${esc(t('calNote'))}</p>`}
+function renderCal(){['calBox1','calBox2'].forEach(id=>{const el=$(id);if(el)el.innerHTML=calHTML()})}
+function icsText(){
+  const P=plan('after').I.filter(x=>MEDK.includes(x.k)),p2=n=>String(n).padStart(2,'0'),enc=new TextEncoder();
+  const ex=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const fold=l=>{let out='',cur='',n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>73){out+=cur+'\r\n ';cur='';n=1}cur+=ch;n+=b}return out+cur};
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jadwali//Patient education//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+ex(t('calName'))];
+  P.forEach(x=>{const am=Math.round(x.r)+W0(),dt=dateOf(Math.floor(am/1440)),m=((am%1440)+1440)%1440;if(!dt)return;
+    const ds=`${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}T${p2(Math.floor(m/60))}${p2(m%60)}00`,r=txt(x,'after');
+    L.push('BEGIN:VEVENT','UID:jadwali-'+x.id+'-'+S.rx.start+'@jadwali-sa.netlify.app','DTSTAMP:'+stamp,'DTSTART:'+ds,'DURATION:PT15M','RRULE:FREQ=DAILY;COUNT='+DUR(),'SUMMARY:'+ex(r.ti),'DESCRIPTION:'+ex((r.su?r.su+' · ':'')+t('calBy')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ex(r.ti),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n'}
+function downloadIcs(){const u=URL.createObjectURL(new Blob([icsText()],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='jadwali.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast(t('calDone'))}
+
+/* ---------- follow-up summary (stays on the patient's device) ---------- */
+function fuData(){const cd=S.fresh?calDiff():null,keep=S.day;if(cd!=null)S.day=Math.min(DUR(),Math.max(1,cd+1));try{return fuData0()}finally{S.day=keep}}
+function fuData0(){const s=stats(),N=Math.min(S.day,DUR()),G=S.gi||{},P=plan('after').I,cc=calc(),Q=quiz(),LG=S.log||{};
+  const miss={};for(let d=1;d<=s.past;d++)s.ids.forEach(id=>{if(!LG[d]?.[id])miss[id]=(miss[id]||0)+1});
+  const mx=Math.max(0,...s.ids.map(id=>miss[id]||0)),tie=s.ids.filter(id=>(miss[id]||0)===mx),top=mx>0&&tie.length<=2&&tie.length<s.ids.length?[tie,mx]:null,tx=top&&top[0].map(id=>P.find(x=>x.id===id)).filter(Boolean);
+  let gd=0,hd=0,ep=0;const se={};for(let d=1;d<=N;d++){const g=G[d];if(!g)continue;gd++;if(+g.hb>0)hd++;ep+=+g.hb||0;(g.se||[]).forEach(k=>se[k]=(se[k]||0)+1)}
+  let fd=0,fp=0,fk=0;for(let d=1;d<=N;d++){if(!(S.food||{})[d])continue;const E=eaten(d,P);if(E&&E.n){fd++;fp+=E.p;fk+=E.k}}
+  return {N,s,top:tx&&tx.length?{x:tx.map(x=>txt(x,'after').ti+' '+clk(x.r)).join(t('comma')),n:top[1]}:null,gd,hd,ep,se,trg:triggers().slice(0,2).map(x=>t('tr_'+x.k)),fd,fp:fd?Math.round(fp/fd):0,fk:fd?Math.round(fk/fd):0,cc,qb:(S.qz&&S.qz.best)||0,qn:Q.length}}
+function fuRows(D){const s=D.s,R=[],f=n=>n.toLocaleString('en-US');
+  R.push([t('fuDose'),s.pastSched?L2('fuDoseV',{t:s.pastTaken,s:s.pastSched,p:s.adh}):t('fuDose0')]);
+  R.push([t('fuToday'),L2('fuTodayV',{c:s.todayC,n:s.todayN})]);
+  if(D.top)R.push([t('fuMiss'),L2('fuMissV',{x:D.top.x,n:D.top.n})]);
+  R.push([t('fuHb'),D.gd?L2('fuHbV',{n:D.gd,h:D.hd,e:D.ep}):t('fuNoLog')]);
+  const sk=SE.filter(k=>D.se[k]);R.push([t('fuSe'),sk.length?sk.map(k=>`${t('se_'+k)} ${D.se[k]}`).join(t('comma')):t('fuNone')]);
+  if(D.trg.length)R.push([t('fuTrig'),D.trg.join(t('comma'))]);
+  R.push([t('fuFood'),D.fd?L2('fuFoodV',{n:D.fd,p:D.fp,tp:D.cc.prot,k:f(D.fk),tk:f(D.cc.kcal)}):t('fuNoFood')]);
+  R.push([t('fuQuiz'),L2('fuQuizV',{b:D.qb,n:D.qn})]);return R}
+const fuMeta=D=>[S.p.name||'',L2('fuMeta',{d:D.N,t:fmtD(new Date(),{day:'numeric',month:'long',year:'numeric'})})].filter(Boolean).join(' · ');
+function renderFollow(){const el=$('fuSum');if(!el)return;const D=fuData();
+  el.innerHTML=`<h3>${esc(t('fuH'))}</h3><p class="cap">${esc(t('fuP'))}</p><p class="fumeta">${esc(fuMeta(D))}</p><dl class="fu">${fuRows(D).map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><div class="fuact"><button type="button" class="btn pri" data-fupdf>${esc(t('fuPdf'))}</button><button type="button" class="btn" data-fushare>${esc(t('fuShare'))}</button></div><p class="sample">${esc(t('fuPdfNote'))}</p>`}
+const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
+let DLP=null;const getDL=()=>DLP||(DLP=Promise.resolve().then(()=>window.claude.use('downloads')).catch(()=>null));
+function fuCanvasPages(){
+  const D=fuData(),s=D.s,G=S.gi||{},rtl=S.lang==='ar',W=1240,H=1754,M=96,FF='-apple-system,"SF Arabic","Geeza Pro","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif';
+  const st=dateOf(0),en=dateOf(DUR()-1),now=fmtD(new Date(),{day:'numeric',month:'long',year:'numeric'}),pages=[];let ctx,y;
+  const newPage=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.direction=rtl?'rtl':'ltr';ctx.textBaseline='top';pages.push(cv);y=M};
+  const font=(sz,b)=>{ctx.font=`${b?'700 ':''}${sz}px ${FF}`};
+  const wrap=(str,w)=>{const out=[];let line='';for(const wd of String(str).split(' ')){const tst=line?line+' '+wd:wd;if(line&&ctx.measureText(tst).width>w){out.push(line);line=wd}else line=tst}if(line)out.push(line);return out.length?out:['']};
+  const text=(str,x0,w,yy,sz,b,col)=>{font(sz,b);ctx.fillStyle=col||'#111';ctx.textAlign=rtl?'right':'left';const L=wrap(str,w);L.forEach((l,i)=>ctx.fillText(l,rtl?x0+w:x0,yy+i*sz*1.45));return L.length*sz*1.45};
+  const hOf=(str,w,sz,b)=>{font(sz,b);return wrap(str,w).length*sz*1.45};
+  const cw=W-2*M,pad=14,FS=22;
+  const row=(cells,widths,bold,shade)=>{const h=Math.max(...cells.map((c,i)=>hOf(c,widths[i]-2*pad,FS,bold[i])))+2*pad;if(y+h>H-M)newPage();
+    let x=rtl?W-M:M;cells.forEach((c,i)=>{const w=widths[i],x0=rtl?x-w:x;if(shade[i]){ctx.fillStyle='#f1f1f1';ctx.fillRect(x0,y,w,h)}ctx.strokeStyle='#bbbbbb';ctx.lineWidth=2;ctx.strokeRect(x0,y,w,h);text(c,x0+pad,w-2*pad,y+pad,FS,bold[i]);x=rtl?x-w:x+w});y+=h};
+  newPage();
+  y+=text(t('pdfTitle'),M,cw,y,40,true)+12;
+  [L2('pdfPt',{n:S.p.name||'—',a:S.p.age||'—',w:S.p.wt||'—'}),L2('pdfRx',{r:t('bq'),s:fmtD(st,{day:'numeric',month:'long'}),e:fmtD(en,{day:'numeric',month:'long',year:'numeric'})}),L2('fuMeta',{d:D.N,t:now})].forEach(l=>{y+=text(l,M,cw,y,23,false,'#444')+4});
+  y+=18;const c1=Math.round(cw*.34);
+  fuRows(D).forEach(([a,b])=>row([a,b],[c1,cw-c1],[true,false],[true,false]));
+  y+=26;if(y+120>H-M)newPage();y+=text(t('pdfDays'),M,cw,y,28,true)+8;
+  const ws=[.08,.17,.15,.18,.42].map(f=>Math.round(cw*f));ws[4]=cw-ws[0]-ws[1]-ws[2]-ws[3];
+  row(['pdfC1','pdfC2','pdfC3','pdfC4','pdfC5'].map(k=>t(k)),ws,[1,1,1,1,1],[1,1,1,1,1]);
+  for(let d=1;d<=D.N;d++){const g=G[d],se=(g&&g.se||[]).map(k=>t('se_'+k)).join(t('comma'));
+    row([String(d),fmtD(dateOf(d-1),{day:'numeric',month:'short'}),s.ids.length?L2('fuTodayV',{c:s.cnt(d),n:s.ids.length}):'—',g&&g.hb!=null?String(+g.hb||0):'—',se||'—'],ws,[0,0,0,0,0],[0,0,0,0,0])}
+  y+=24;const foot=L2('pdfGen',{t:now})+' '+t('disc');if(y+hOf(foot,cw,18)>H-M)newPage();
+  ctx.strokeStyle='#cccccc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();y+=12;text(foot,M,cw,y,18,false,'#555');
+  return pages}
+function pdfFromPages(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;push(`${n} 0 obj\n`);body();push('\nendobj\n')};
+  const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+  const N=pages.length,pw=595.28,ph=841.89;
+  push('%PDF-1.4\n%âãÏÓ\n');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push(`<< /Type /Pages /Count ${N} /Kids [${pages.map((_,i)=>`${3+3*i} 0 R`).join(' ')}] >>`));
+  pages.forEach((cv,i)=>{const p=3+3*i,jpg=b64(cv.toDataURL('image/jpeg',0.9).split(',')[1]),cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q`;
+    obj(p,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p+2,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push('\nendstream')})});
+  const total=3+3*N,xref=len;
+  push(`xref\n0 ${total}\n0000000000 65535 f \n`+Array.from({length:total-1},(_,i)=>String(offs[i+1]).padStart(10,'0')+' 00000 n \n').join(''));
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length});return out}
+async function fuPdf(){let bytes;try{bytes=pdfFromPages(fuCanvasPages())}catch(e){toast(t('fuPdfErr'));return}
+  const name=`${t('pdfFile')} - ${S.p.name||'Jadwali'} - ${new Date().toISOString().slice(0,10)}.pdf`;
+  if(inClaude()){const dl=await getDL();if(!dl){toast(t('fuPdfErr'));return}try{await dl.save({filename:name,data:bytes})}catch(e){if(!e||e.code!=='declined')toast(t('fuPdfErr'))}return}
+  const file=new File([bytes],name,{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:t('fuH')});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast(t('fuPdfDone'))}
+async function fuShare(){const D=fuData(),x=[t('fuH'),fuMeta(D),...fuRows(D).map(([a,b])=>`• ${a}: ${b}`),'— '+t('calBy')].join('\n');
+  try{if(navigator.share){await navigator.share({title:t('fuH'),text:x});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(x);toast(t('fuCopied'))}catch(e){toast(t('fuCopyFail'))}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cal]'))downloadIcs();else if(e.target.closest('[data-fushare]'))fuShare();else if(e.target.closest('[data-fupdf]'))fuPdf()});
+
+function tick(id){
+  const before=earned(),s0=stats(),wasDone=s0.comp(S.day);
+  const L=S.log[S.day]??={};if(L[id])delete L[id];else L[id]=1;save();
+  const s1=stats();if(!wasDone&&s1.comp(S.day))toast(t('toastDay').replace('{n}',S.day));
+  const nb=earned().filter(k=>!before.includes(k));if(nb.length)setTimeout(()=>toast(t('toastBadge').replace('{b}',t(nb[0]))),s1.comp(S.day)&&!wasDone?1600:0);
+  renderToday();
+}
+
+
+/* ---------- now bar + common-question answers ---------- */
+const A=(ar,en)=>S.lang==='ar'?ar:en;
+const nowAbs=()=>{if(S.simT)return mins(S.simT);const d=new Date();return d.getHours()*60+d.getMinutes()};
+const hyp=(k,r,I)=>check(I.concat([{id:'hyp',k,r,dairy:k==='dairy'}])).hyp||[];
+function nextOk(k,I,from){const z=I.find(y=>y.k==='sleep').r;for(let r=Math.ceil(from/15)*15;r<=z-30;r+=15)if(!hard(hyp(k,r,I)).length)return r;return null}
+function nowState(){
+  const P=plan('after').I,z=P.find(y=>y.k==='sleep').r,n=rel(hm(nowAbs())),awake=n<z&&n>=0;
+  const can=k=>{if(!awake)return {ok:false,t:null,c:[],night:1};const c=hard(hyp(k,n,P));return c.length?{ok:false,t:nextOk(k,P,n),c}:{ok:true,c:[]}};
+  return {P,z,n,awake,nx:P.find(y=>y.k!=='wake'&&y.r>n),first:P.find(y=>y.k!=='wake'),tea:can('tea'),dairy:can('dairy')};
+}
+function renderNow(){
+  const s=nowState(),it=(k,c)=>`<li class="${c.ok?'ok':'no'}"><b>${esc(t(k))}</b><span>${esc(c.ok?t('okNow'):c.night?t('afterWake'):c.t!=null?t('waitTo').replace('{t}',clk(c.t)):t('noToday'))}</span></li>`;
+  const nx=s.awake&&s.nx?`<p class="nx"><b>${esc(t('nextL'))}:</b> ${esc(txt(s.nx,'after').ti)} · <span class="tm">${clk(s.nx.r)}</span> (${esc(t('inMin').replace('{m}',dur(s.nx.r-s.n)))})</p>`:`<p class="nx">${esc(t('nightL').replace('{x}',txt(s.first,'after').ti).replace('{t}',clk(s.first.r)))}</p>`;
+  $('nowbar').innerHTML=`<div class="nowt"><div><span>${esc(t('nowL'))}</span><b>${hm(nowAbs())}</b></div></div>${nx}<ul class="can">${it('canTea',s.tea)}${it('canDairy',s.dairy)}</ul>`;
+  RING=ringPlan(s.P,check(s.P));RING.now=nowAbs();RING.center=[hm(nowAbs()),t('nowL')];draw();
+}
+const NZ=s=>String(s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+function local(q){
+  const z=NZ(q),has=(...w)=>w.some(x=>z.includes(NZ(x))),P=plan('after').I,g=id=>P.find(y=>y.id===id),L=k=>P.filter(y=>y.k===k).map(y=>clk(y.r)),bq=hasTet(),abx=hasAbx(),C2=CX(),c=t('comma');
+  const st=nowState(),now=hm(nowAbs());
+  if(has('طعم','معدني','metal','taste'))return {x:A('الطعم المعدني أثر شائع لبعض المضادات الحيوية كالميترونيدازول مثلاً، ويزول بعد انتهاء العلاج. لا توقف الدواء واشرب سوائل كافية.','A metallic taste is a common effect of some antibiotics, such as metronidazole, and goes away after treatment. Don’t stop the medicine, and drink enough fluids.')};
+  if(has('نسيت','فاتت','فاتني','فاتتني','نسيان','missed','forgot','skip'))return {x:A('لا تضاعف الجرعة. أكمل مواعيدك المعتادة، وإذا تكرر النسيان أخبر طبيبك أو الصيدلي. علّم كل جرعة تأخذها في «جدول اليوم» لتتابع التزامك.','Don’t double up. Continue your usual times, and tell your doctor or pharmacist if you keep missing doses. Tick each dose in Today to track your adherence.')};
+  if(has('اسهال','إسهال','diarrh','loose stool'))return {x:A((abx?'الإسهال الخفيف شائع مع المضادات الحيوية. أكمل علاجك، و':'')+'اشرب سوائل كافية، واختر وجبات خفيفة (رز، موز، شوربة). إذا صار الإسهال مائياً 3 مرات أو أكثر في اليوم، أو معه حرارة أو ألم شديد في البطن، فتواصل مع طبيبك، واسأله قبل أن تأخذ أي دواء للإسهال.',(abx?'Mild diarrhoea is common with antibiotics. Keep taking your treatment, and ':'')+(abx?'drink':'Drink')+' enough fluids and choose light meals (rice, banana, soup). If you have watery stools 3 or more times a day, fever or severe belly pain, contact your doctor, and ask before taking any anti-diarrhoea medicine.')};
+  if(has('غثيان','لعيان','استفراغ','ترجيع','قيء','تقيا','تقيؤ','nause','vomit'))return {x:A((abx?'الغثيان شائع مع أدوية علاج الجرثومة؛ خذها في أوقاتها مع الوجبات كما في جدولك. ':'')+'كُل كميات صغيرة على فترات، وتجنّب الدهون والمقليات. إذا تكرر القيء أو لم تستطع الأكل والشرب'+(abx?' أو أخذ جرعاتك':'')+'، فتواصل مع طبيبك.',(abx?'Nausea is common with H. pylori medicines; take them on time with meals as in your schedule. ':'')+'Eat small amounts often and avoid fatty or fried food. If vomiting keeps coming back or you cannot '+(abx?'eat, drink or keep your doses down':'eat or drink')+', contact your doctor.')};
+  const why=c0=>c0.map(k=>k.c==='cDairy'?A(`كبسولات التتراسيكلين (${clk(k.ref.r)})`,`the tetracycline capsules (${clk(k.ref.r)})`):A('وجبة','a meal')).join(A(' و',' and '));
+  if(has('لبن','حليب','جبن','زبادي','روب','كالسيوم','milk','laban','cheese','yog','dairy','calcium')){
+    const pr=g('prot');
+    if(!st.awake)return {x:t('nightL').replace('{x}',txt(st.first,'after').ti).replace('{t}',clk(st.first.r))};
+    return {x:st.dairy.ok?A(`نعم، الساعة ${now} وأنت بعيد ساعتين على الأقل عن الكبسولات. ${pr&&pr.dairy?`وجبة اللبن المقترحة في جدولك ${clk(pr.r)}.`:''}`,`Yes. It’s ${now} and you’re at least 2 h from the capsules. ${pr&&pr.dairy?`Your planned laban snack is at ${clk(pr.r)}.`:''}`):A(`ليس الآن. الساعة ${now} قريبة من ${why(st.dairy.c)}. ${st.dairy.t!=null?`أقرب وقت مناسب ${clk(st.dairy.t)}.`:''} الكالسيوم يرتبط بالتتراسيكلين ويمنع امتصاصه.`,`Not now. It’s ${now}, close to ${why(st.dairy.c)}. ${st.dairy.t!=null?`The next safe time is ${clk(st.dairy.t)}.`:''} Calcium binds tetracycline and blocks its absorption.`)};
+  }
+  if(has('شاي','قهوه','كافيين','نسكافيه','tea','coffee','caffeine')){
+    if(!st.awake)return {x:t('nightL').replace('{x}',txt(st.first,'after').ti).replace('{t}',clk(st.first.r))};
+    const ts=L('tea').join(c),late=st.n>st.z-240;
+    return {x:st.tea.ok?A(`نعم، الساعة ${now} ولا توجد وجبة خلال ساعة.${ts?` أوقات الشاي في جدولك: ${ts}.`:''}${late?' لكنك قريب من النوم، والكافيين قد يؤخر نومك ويزيد الارتجاع.':' والكافيين قد يزيد الحرقة، فلا تتجاوز أكوابك المعتادة.'}`,`Yes. It’s ${now} and no meal is within an hour.${ts?` Your planned tea times: ${ts}.`:''}${late?' But bedtime is near, and caffeine may delay sleep and worsen reflux.':' Caffeine may worsen heartburn, so keep to your usual cups.'}`):A(`ليس الآن. الساعة ${now} قريبة من ${why(st.tea.c)}. ${st.tea.t!=null?`أقرب وقت مناسب ${clk(st.tea.t)}.`:''} الشاي قرب الوجبة يقلل امتصاص الحديد منها.`,`Not now. It’s ${now}, close to ${why(st.tea.c)}. ${st.tea.t!=null?`The next good time is ${clk(st.tea.t)}.`:''} Tea near a meal reduces iron absorption from it.`)};
+  }
+  if(has('حرقه','ارتجاع','heartburn','reflux')||(has('حموضه')&&!has('مثبط','حبه','حبوب','دواء')))return {x:(TRG=>A('جرّب: وجبات صغيرة، مشوي بدل المقلي، تجنّب محفزاتك (الحار، الغازيات، الكافيين، النعناع، الشوكولاتة)، لا تستلقِ قبل 3 ساعات من آخر وجبة، وارفع رأس السرير.'+(C2.ppi?` وخذ ${ppiName()} ${t('ppiPh_'+ppiTim())}.`:'')+' إذا بقيت الحرقة أكثر من مرتين أسبوعياً بعد 4 أسابيع أخبر طبيب الجهاز الهضمي.','Try small meals, grilled instead of fried, avoid your triggers (spicy, fizzy, caffeine, mint, chocolate), don’t lie down within 3 h of your last meal, and raise the bed head.'+(C2.ppi?` Take ${ppiName()} ${t('ppiPh_'+ppiTim())}.`:'')+' If heartburn is still more than twice a week after 4 weeks, tell your gastroenterologist.')+(TRG.length?L2('myTrig',{x:TRG.map(z=>t('tr_'+z.k)).join(t('comma'))}):''))(triggers())};
+  const end=fmtD(dateOf(DUR()-1)),test=fmtD(dateOf(DUR()-1+28));
+  if(has('اوقف','توقف','متي ينتهي','كم يوم','stop','how long','finish'))return {x:abx?A(`لا توقف العلاج قبل إكماله (${durTxt()}) حتى لو تحسنت؛ التوقف المبكر يسبب الفشل والمقاومة. آخر يوم علاج ${end}، واختبار الشفاء من ${test}.`,`Don’t stop before finishing the course (${durTxt()}) even if you feel better; stopping early causes failure and resistance. Last treatment day: ${end}; test of cure from ${test}.`):A('لا توقف أي دواء دون استشارة طبيبك.','Don’t stop any medicine without your doctor’s advice.')};
+  if(has('اختبار','تحليل','فحص','test'))return {x:abx?A(`اختبار التنفس بعد 4 أسابيع على الأقل من نهاية العلاج، أي من ${test}. يحدد طبيبك متى توقف مثبط الحموضة قبله.`,`The breath test is at least 4 weeks after treatment ends, so from ${test}. Your doctor decides when to pause the acid blocker before it.`):A('يحدد طبيبك موعد الاختبار بعد وصف علاج الإزالة.','Your doctor sets the test date after prescribing eradication therapy.')};
+  const cc=calc();
+  if(has('امساك','constipat'))return {x:A('شائع بعد العملية بسبب المسكنات وقلة الحركة. ارفع الألياف إلى 30–38 غ (خضار، فواكه، شوفان، بقول، خبز بر)، واشرب نحو '+cc.fluid+' لتر سوائل، وتحرك حسب تعليمات العلاج الطبيعي. إذا لم تتبرز يومين أخبر طبيبك.','Common after surgery due to pain medicines and less movement. Raise fibre to 30–38 g (vegetables, fruit, oats, legumes, brown bread), drink about '+cc.fluid+' L of fluid, and move as your physiotherapist advises. If no bowel movement for 2 days, tell your doctor.')};
+  if(has('عشاء','نوم','انام','dinner','sleep','bed'))return {x:A(`عشاؤك الساعة ${clk(g('di').r)} وتنام ${clk(st.z)}، أي قبل النوم بـ${dur(st.z-g('di').r)}. اجعل آخر وجبة قبل النوم بـ3 ساعات على الأقل، وارفع رأس السرير لتقليل الارتجاع.`,`Dinner at ${clk(g('di').r)}, bedtime ${clk(st.z)}: a ${dur(st.z-g('di').r)} gap. Keep your last meal at least 3 h before bed and raise the bed head to reduce reflux.`)};
+  if(has('بروتين','تمرين','علاج طبيعي','عضل','protein','exercise','physio','muscle')){const pr=g('prot');return {x:A(`هدفك ${cc.prot} غ بروتين يومياً على الأقل: 25–40 غ في كل وجبة، ووجبة بروتين الساعة ${clk(pr.r)} (${fName(fBy('pr',pr.opt))}). هذا يدعم التعافي بعد العملية ويساعد على حماية عضلة الفخذ.`,`Your target is at least ${cc.prot} g protein a day: 25–40 g at each meal, plus a protein snack at ${clk(pr.r)} (${fName(fBy('pr',pr.opt))}). This supports recovery after surgery and helps protect your quadriceps.`)}}
+  return null;
+}
+const QI={"tea": "<path d=\"M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z\"/><path d=\"M16 11h1.5a2.5 2.5 0 0 1 0 5H16\"/><path d=\"M8 3c-1 1.5 1 2 0 3.5M12 3c-1 1.5 1 2 0 3.5\"/>", "laban": "<path d=\"M7 3h10l-1.5 18h-7z\"/><path d=\"M7.8 9c1.4 1 2.8 1 4.2 0s2.8-1 4.2 0\"/>", "fire": "<path d=\"M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-3 2-4.5 2-6.5 2 1 3 2.5 3 4.5 1-2.5 1-5.5 0-8.5z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3 2\"/>", "check": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M8.5 15l2.5 2.5 4.5-5\"/>", "moon": "<path d=\"M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5z\"/>", "cons": "<path d=\"M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9\"/>", "nau": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 10h.01M15 10h.01\"/><path d=\"M7.5 16q1.5-1.6 3 0t3 0 3 0\"/>", "prot": "<path d=\"M7 12h10M4 9v6M7 7v10M17 7v10M20 9v6\"/>", "flask": "<path d=\"M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3\"/><path d=\"M7.5 14h9\"/>", "drop": "<path d=\"M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z\"/>", "lips": "<path d=\"M3 11q9-6 18 0-9 9-18 0z\"/><path d=\"M3 11h18\"/>"},QK=[["tea", "var(--tea)"], ["laban", "var(--dairy)"], ["fire", "var(--warn)"], ["clock", "var(--med)"], ["check", "var(--ok)"], ["flask", "var(--sleep)"], ["moon", "var(--sleep)"], ["cons", "var(--meal)"], ["nau", "var(--phys)"], ["drop", "var(--med)"], ["lips", "var(--tea)"], ["prot", "var(--meal)"]],SCC={"nau": "var(--phys)", "dia": "var(--med)", "cons": "var(--meal)", "taste": "var(--tea)", "dark": "var(--ink)"};
+const QOPEN=new Set(),SEOPEN=new Set();let LASTFLIP='';
+
+const qsvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QI[k]||''}</svg>`;
+function renderQCards(){const el=$('qcards');if(!el)return;const Q=T[S.lang].chips||[];
+  el.innerHTML=Q.map((q,i)=>{const [ik,c]=QK[i]||['nau','var(--med)'],fr=LASTFLIP==='q'+i?' flipnew':'';
+    if(!QOPEN.has(i))return `<button type="button" class="fc${fr}" data-qc="${i}" aria-expanded="false" style="--c:${c}"><span class="qi">${qsvg(ik)}</span><b>${esc(q)}</b><small>${esc(t('tapSee'))}</small></button>`;
+    const r=local(q)||{x:t('noAns')};
+    return `<button type="button" class="fc back${r.urg?' urg':''}${fr}" data-qc="${i}" aria-expanded="true" style="--c:${c}"><span class="qq"><span class="qi">${qsvg(ik)}</span>${esc(q)}</span><span class="qa">${esc(r.x)}</span><small>${esc(t('tapBack'))}</small></button>`}).join('');LASTFLIP=''}
+function flip(btn,done){if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}btn.classList.add('turn');setTimeout(done,160)}
+function renderAsk(){renderNow();renderQCards()}
+setInterval(()=>{if(S.tab==='ask'&&!S.simT)renderNow()},30000);
+
+
+/* ---------- stage 7: My plate (variety) + My stomach (reflux tracker) ---------- */
+const ING={
+egg2:{ar:'بيضتان مسلوقتان',en:'2 boiled eggs',qa:'2 كبيرة (100 غ)',qe:'2 large (100 g)',p:12.6,f:0,ca:50,k:155},
+egg3:{ar:'3 بيضات مسلوقة',en:'3 boiled eggs',qa:'3 كبيرة (150 غ)',qe:'3 large (150 g)',p:18.9,f:0,ca:75,k:233},
+foul:{ar:'فول مدمس',en:'Foul (fava beans)',qa:'½ كوب مطبوخ (85 غ)',qe:'½ cup cooked (85 g)',p:6.5,f:4.6,ca:31,k:94},
+pita:{ar:'خبز بر',en:'Brown bread',qa:'رغيف متوسط (64 غ)',qe:'1 medium pita (64 g)',p:6.3,f:4.7,ca:10,k:170},
+oats:{ar:'شوفان بالماء',en:'Oats in water',qa:'½ كوب جاف (40 غ)',qe:'½ cup dry (40 g)',p:5.3,f:4,ca:21,k:152},
+apple:{ar:'تفاحة',en:'Apple',qa:'متوسطة (182 غ)',qe:'1 medium (182 g)',p:0.5,f:4.4,ca:11,k:95},
+banana:{ar:'موزة',en:'Banana',qa:'متوسطة (118 غ)',qe:'1 medium (118 g)',p:1.3,f:3.1,ca:6,k:105},
+tuna:{ar:'تونة بالماء مصفّاة',en:'Tuna in water, drained',qa:'100 غ',qe:'100 g',p:25.5,f:0,ca:11,k:116},
+cuc:{ar:'خيار',en:'Cucumber',qa:'1 كوب شرائح (104 غ)',qe:'1 cup sliced (104 g)',p:0.7,f:0.5,ca:17,k:16},
+cheese:{ar:'جبن أبيض قليل الدسم',en:'Low-fat white cheese',qa:'30 غ',qe:'30 g',p:4.3,f:0,ca:148,k:79},
+ch120:{ar:'صدر دجاج مشوي',en:'Grilled chicken breast',qa:'120 غ مطبوخ',qe:'120 g cooked',p:37.2,f:0,ca:18,k:198},
+ch100:{ar:'صدر دجاج مشوي',en:'Grilled chicken breast',qa:'100 غ مطبوخ',qe:'100 g cooked',p:31,f:0,ca:15,k:165},
+rice1:{ar:'رز أبيض',en:'White rice',qa:'1 كوب مطبوخ (158 غ)',qe:'1 cup cooked (158 g)',p:4.3,f:0.6,ca:16,k:205},
+brice:{ar:'رز بني',en:'Brown rice',qa:'1 كوب مطبوخ (195 غ)',qe:'1 cup cooked (195 g)',p:5,f:3.2,ca:20,k:218},
+riceL:{ar:'رز أبيض',en:'White rice',qa:'1½ كوب مطبوخ (237 غ)',qe:'1½ cups cooked (237 g)',p:6.5,f:0.9,ca:24,k:308},
+briceL:{ar:'رز بني',en:'Brown rice',qa:'1½ كوب مطبوخ (293 غ)',qe:'1½ cups cooked (293 g)',p:7.5,f:4.8,ca:30,k:327},
+salad:{ar:'سلطة خضراء',en:'Green salad',qa:'1 كوب (≈100 غ)',qe:'1 cup (≈100 g)',p:1,f:1.5,ca:25,k:20},
+fish120:{ar:'سمك أبيض مشوي (هامور)',en:'Grilled white fish (hammour)',qa:'120 غ مطبوخ',qe:'120 g cooked',p:29.8,f:0,ca:25,k:142},
+fish100:{ar:'سمك أبيض مشوي (هامور)',en:'Grilled white fish (hammour)',qa:'100 غ مطبوخ',qe:'100 g cooked',p:24.8,f:0,ca:21,k:118},
+veg:{ar:'خضار مشكلة مطبوخة',en:'Mixed cooked vegetables',qa:'1 كوب (≈180 غ)',qe:'1 cup (≈180 g)',p:3,f:4,ca:45,k:118},
+meat:{ar:'لحم أحمر قليل الدهن',en:'Lean red meat',qa:'100 غ مطبوخ',qe:'100 g cooked',p:26,f:0,ca:10,k:210},
+lsoup:{ar:'شوربة عدس',en:'Lentil soup',qa:'1½ كوب (≈ ¾ كوب عدس)',qe:'1½ cups (≈ ¾ cup lentils)',p:13.4,f:11.7,ca:30,k:200},
+potato:{ar:'بطاطس بالفرن بقشرها',en:'Oven potato with skin',qa:'حبة متوسطة (173 غ)',qe:'1 medium (173 g)',p:4.3,f:3.8,ca:26,k:161},
+potL:{ar:'بطاطس بالفرن بقشرها',en:'Oven potato with skin',qa:'حبة كبيرة (299 غ)',qe:'1 large (299 g)',p:7.4,f:6.6,ca:45,k:278},
+yog:{ar:'زبادي قليل الدسم',en:'Low-fat yogurt',qa:'170 غ',qe:'170 g',p:8.9,f:0,ca:310,k:107},
+dates2:{ar:'تمر',en:'Dates',qa:'حبتان (≈16 غ)',qe:'2 dates (≈16 g)',p:0.4,f:1.3,ca:7,k:45},
+laban:{ar:'لبن قليل الدسم',en:'Low-fat laban',qa:'1 كوب (240 مل)',qe:'1 cup (240 ml)',p:8.1,f:0,ca:284,k:98},
+oil:{ar:'زيت زيتون للطبخ',en:'Olive oil for cooking',qa:'1 ملعقة صغيرة (5 مل)',qe:'1 tsp (5 ml)',p:0,f:0,ca:0,k:40},
+oilT:{ar:'زيت للطبخ',en:'Cooking oil',qa:'1 ملعقة كبيرة (15 مل)',qe:'1 tbsp (15 ml)',p:0,f:0,ca:0,k:120},
+sard:{ar:'سردين معلب بعظمه',en:'Canned sardines with bones',qa:'علبة (92 غ)',qe:'1 can (92 g)',p:22.7,f:0,ca:351,k:191}};
+const DISH=(id,ar,en,items,x={})=>{const it=items.map(k=>ING[k]),sm=k=>it.reduce((s,i)=>s+i[k],0);return {id,ar,en,items,p:Math.round(sm('p')),f:Math.round(sm('f')),ca:Math.round(sm('ca')),k:Math.round(sm('k')),...x}};
+const FOOD={
+bf:[DISH('bf1','بيض مسلوق + فول + خبز بر','Boiled eggs + foul + brown bread',['egg2','foul','pita','oil']),
+DISH('bf2','شوفان بالماء + بيض مسلوق + موز + تمرتان','Oats in water + boiled eggs + banana + 2 dates',['oats','egg3','banana','dates2']),
+DISH('bf4','تونة بالماء + خبز بر + خيار + موزة','Tuna in water + brown bread + cucumber + banana',['tuna','pita','cuc','banana']),
+DISH('bf6','جبن أبيض قليل الدسم + بيض + خبز بر','Low-fat white cheese + eggs + brown bread',['cheese','egg2','pita','cuc','oil'],{d:1})],
+lu:[DISH('lu1','دجاج مشوي + رز بني + سلطة','Grilled chicken + brown rice + salad',['ch120','briceL','salad','oil']),
+DISH('lu2','سمك مشوي + رز بني + خضار','Grilled fish + brown rice + vegetables',['fish120','briceL','veg','oil']),
+DISH('lu3','كبسة لحم + خضار مطبوخة','Meat kabsa + cooked vegetables',['meat','riceL','veg','oilT'],{fat:1})],
+di:[DISH('di2','شوربة عدس + بيض مسلوق + خبز بر','Lentil soup + boiled eggs + brown bread',['lsoup','egg2','pita']),
+DISH('di1','سمك مشوي + خضار مطبوخة + خبز بر','Grilled fish + cooked vegetables + brown bread',['fish100','veg','pita','oil']),
+DISH('di3','صدر دجاج مشوي + بطاطس بالفرن','Grilled chicken breast + oven potato',['ch100','potL','salad','oil']),
+DISH('di6','زبادي قليل الدسم + بيض + خبز بر','Low-fat yogurt + eggs + brown bread',['yog','egg2','pita','cuc'],{d:1})],
+pr:[DISH('pr1','لبن + بيضتان مسلوقتان + تفاحة','Laban + 2 boiled eggs + apple',['laban','egg2','apple'],{d:1}),
+DISH('pr2','تونة بالماء + خبز بر','Tuna in water + brown bread',['tuna','pita'])],
+ca:[DISH('ca1','زبادي قليل الدسم + كوب لبن + تمرتان + موزة','Low-fat yogurt + a cup of laban + 2 dates + banana',['yog','laban','dates2','banana'],{d:1}),
+DISH('ca2','سردين بعظمه + خبز بر','Sardines with bones + brown bread',['sard','pita'])]};
+const TRIG=['fat','spicy','coffee','fizzy','mint','choc','tomato','big','late','lie'];
+Object.assign(T.ar,{fresh:'ابدأ الخطة من الصفر',freshSure:'اضغط مرة أخرى للتأكيد',freshNote:'يصفّر الجرعات والنقاط والأوسمة ولعبة التحدي وسجل الأعراض، ويبدأ من اليوم 1. يبقى العلاج وتاريخ البدء وبيانات المريض كما هي.',freshDone:'تم التصفير. الخطة تبدأ من اليوم 1 بتاريخ البدء المحدد.',plate:'طبقي',gut:'سجل الأعراض',i_ca:'وجبة كالسيوم خفيفة',w_ca:'الوجبات خالية من الألبان طوال العلاج الرباعي، فهذه الوجبة في وقت آمن بعيد عن الكبسولات تعوّض الكالسيوم (الهدف 1,000 ملغ يومياً). الكالسيوم من أي مصدر يرتبط بالتتراسيكلين، لذلك وقتها محسوب.',
+a_noCa:'لا يوجد وقت آمن لوجبة الكالسيوم بعيداً عن الكبسولات؛ يأتي الكالسيوم اليوم من وجبة البروتين الخفيفة، وناقش مع أخصائيك.',protG:'≈{p} غ بروتين',caMg:'{c} ملغ كالسيوم',
+plH:'طبقي',plP:'أمثلة بسيطة لأكلات مناسبة للارتجاع، تتغيّر يومياً. اختر ما يناسبك وسيحسب جدولي الطاقة والبروتين والألياف والكالسيوم.',mKcal:'الطاقة',tipKcal:'أضف وجبة خفيفة إضافية بين الوجبات، مثل موزة وتمرتين ورغيف خبز بر (≈320 سعرة)، لتقترب من احتياجك ({k} سعرة).',
+plFind:'بروتين وجبات خطتك {p} غ (هدفك {t} غ على الأقل)',plFindGap:'، ويحتاج اليوم: {g}',gFiber:'ألياف',gCa:'كالسيوم',gProt:'بروتين',
+mProt:'البروتين',mFiber:'الألياف',mCa:'الكالسيوم',unitG:'غ',unitMg:'ملغ',
+tipsH:'اقتراحات لسد النقص',tipSwap:'بدّل {s} إلى «{x}»: +{v} {u} {n}',apply:'طبّق',tipFruit:'أضف ثمرة فاكهة أو طبق خضار (+3 إلى 4 غ ألياف) مع كوب ماء إضافي.',tipOk:'وجباتك اليوم تغطي البروتين والألياف والكالسيوم.',tipCaB:'زِد وجبة الكالسيوم بكوب لبن إضافي (+280 ملغ) في نفس وقتها الآمن؛ لا تضف الكالسيوم للوجبات لأن الكبسولات تأتي بعدها.',tipCaP:'أضف كوب لبن أو زبادي قليل الدسم مع إحدى الوجبات (+280 ملغ).',
+snP:'بعد العلاج الطبيعي',snCa:'وجبة الكالسيوم',noDairyB:'بدون ألبان',fatM:'دهون متوسطة',fatL:'قليل الدهن',trW:'قد يثير حرقتك: {x}',other:'طبق آخر',
+caNone:'لا يوجد وقت آمن لها اليوم',
+guH:'سجل الأعراض',guP:'سجّل الحرقة وما أكلته والأعراض الجانبية كل يوم، وسيكشف جدولي ما يثير حرقتك، ويخبرك كيف تتعامل مع كل عرض.',seH:'أعراض جانبية اليوم',flH:'سجل طعامي اليوم',flP:'سجّل ما أكلته فعلاً، ويحسب جدولي البروتين والطاقة اللذين أخذتهما مقابل احتياجك.',flOf:'من {t} غ',flNone:'لم تسجّل شيئاً بعد. اضغط «أكلته» على وجباتك، أو أضف ما أكلته من القائمة.',flOk:'ممتاز! وصلت لهدفك اليوم. استمر على هذا، فالبروتين الكافي يحمي عضلة فخذك أثناء التعافي.',flGap:'ينقصك {g} غ بروتين. جرّب إضافة: {x}.',flRemain:'ينقصك {g} غ بروتين، وتغطيها وجباتك المتبقية في خطتك: {x}. لا تفوّتها.',flTmr:'ينقصك {g} غ بروتين اليوم. لا تأكل شيئاً إضافياً الآن حتى لا تزيد الحرقة قبل النوم، وغداً احرص على وجبتيك الخفيفتين فهما تكملان هدفك.',flRemain2:'ينقصك {g} غ بروتين. وجباتك المتبقية ({x}) تغطي {r} غ منها، وللباقي جرّب إضافة: {y}.',flDairy:' واجعل اللبن أو الزبادي بعيداً ساعتين عن الكبسولات.',flLow:'إذا بقي أكلك أقل من 75% من احتياجك لأكثر من يومين، أخبر أخصائي التغذية العلاجية.',flFC:'الطاقة {k} من {t} سعرة · ألياف {f} غ · كالسيوم {c} ملغ',flKLow:'طاقتك اليوم أقل من احتياجك، وهدفك المحافظة على وزنك. غداً لا تفوّت وجباتك الخفيفة، ويمكنك إضافة موزة وتمرتين ورغيف خبز بر (≈320 سعرة) بين الوجبات.',flKHigh:'طاقتك اليوم أعلى من احتياجك. هدفك المحافظة على وزنك، فخفّف الحصص قليلاً غداً.',flMeals:'وجبات خطتك اليوم',flExtra:'أطعمة أخرى أكلتها',flAte:'أكلته',flAteOn:'✓ أكلته',flMore:'زيادة',flLess:'إنقاص',fl_e1:'بيضة مسلوقة',fl_e2:'بيضتين مسلوقتين',flToast:'وصلت لهدف البروتين اليوم!',seP:'اضغط على البطاقة لتعرف كيف تتعامل مع العرض، ثم سجّله إن شعرت به اليوم.',seeTip:'اضغط لتعرف ماذا تفعل',seLog:'سجّلته اليوم',seUnlog:'إلغاء التسجيل',seLogged:'مسجّل اليوم',tapSee:'اضغط لترى الإجابة',tapBack:'اضغط للرجوع',se_nau:'غثيان',se_dia:'إسهال',se_cons:'إمساك',se_taste:'طعم معدني أو مر',se_dark:'براز أو لسان داكن',st_nau:'كُل كميات صغيرة على فترات، وتجنّب الدهون، واشرب الماء على رشفات. اتصل بطبيبك إذا تكرر القيء.',st_diaA:'شائع مع المضادات الحيوية، فلا توقف علاجك. ',st_dia:'اشرب سوائل كافية، وكُل خفيفاً (رز، موز، شوربة). اتصل بطبيبك إذا صار مائياً 3 مرات أو أكثر يومياً أو مع حرارة، واذهب للطوارئ إذا رأيت دماً.',st_cons:'ارفع الألياف تدريجياً (خضار، فواكه، شوفان، خبز بر)، واشرب الماء، وتحرك حسب العلاج الطبيعي. أخبر طبيبك إذا مرّ يومان دون تبرز.',st_tasteA:'أثر مؤقت لبعض المضادات الحيوية. اشطف فمك بالماء، ولا توقف الدواء.',st_taste0:'اسأل الصيدلي، فقد يكون من أحد أدويتك.',st_darkB:'متوقع مع البزموث وغير ضار. اذهب للطوارئ إذا كان البراز أسود لزجاً، أو مع دوخة أو قيء دم.',st_dark0:'البراز الأسود دون علاج البزموث يحتاج مراجعة الطبيب اليوم، والطوارئ إذا صاحبه دوخة أو قيء دم.',logH:'سجل اليوم {n}',hbL:'نوبات الحرقة اليوم',regL:'ارتجاع (طعم حامض في الفم)',nightL2:'أيقظتني الحرقة ليلاً',trH:'ماذا حدث اليوم؟',autoSave:'يُحفظ تلقائياً.',
+tr_fat:'أكل مقلي أو دسم',tr_spicy:'أكل حار',tr_coffee:'قهوة أو شاي كثير',tr_fizzy:'مشروبات غازية',tr_mint:'نعناع',tr_choc:'شوكولاتة',tr_tomato:'طماطم أو حمضيات',tr_big:'وجبة كبيرة',tr_late:'أكلت قبل النوم بأقل من 3 ساعات',tr_lie:'استلقيت بعد الأكل',
+chH:'آخر 7 أيام: {n} نوبات',chH0:'آخر 7 أيام: لا نوبات',chGoal:'هدفك ≤2 نوبات أسبوعياً بعد 4 أسابيع من العلاج.',noLog:'لم يُسجَّل',
+wkHb:'أيام فيها حرقة',wkReg:'أيام فيها ارتجاع',wkNight:'ليالٍ مزعجة',
+tgH:'محفزاتك المحتملة',tgNone:'سجّل 3 أيام على الأقل، منها يومان فيهما المحفز نفسه، ليظهر نمط.',tgRow:'{x}: {a} نوبة في أيامه مقابل {b} في غيرها',tgNote:'هذا ارتباط من سجلك وليس تشخيصاً؛ ناقشه مع أخصائي التغذية العلاجية.',
+calmH:'لتخفيف الحرقة',calm:['وجبات صغيرة: 3 وجبات و2 إلى 3 وجبات خفيفة','مشوي أو مخبوز بدل المقلي','تجنّب محفزاتك أنت، لا كل الأطعمة','لا تستلقِ قبل مرور 3 ساعات على آخر وجبة','ارفع رأس السرير'],
+myTrig:' ومن سجلك، محفزاتك المحتملة: {x}.'});
+Object.assign(T.en,{fresh:'Start the plan from zero',freshSure:'Tap again to confirm',freshNote:'Clears doses, points, badges, the challenge, and the symptom log, and starts at day 1. The treatment, start date and patient details stay as they are.',freshDone:'Reset done. The plan starts at day 1 on the set start date.',plate:'My plate',gut:'Symptom log',i_ca:'Calcium snack',w_ca:'Meals stay dairy-free during quadruple therapy, so this snack, at a safe time away from the capsules, makes up the calcium (goal 1,000 mg a day). Calcium from any source binds tetracycline, so its timing is calculated.',
+a_noCa:'No safe time for a calcium snack away from the capsules; today’s calcium comes from the protein snack. Discuss with your clinical dietitian.',protG:'≈{p} g protein',caMg:'{c} mg calcium',
+plH:'My plate',plP:'Simple reflux-friendly examples that change daily. Pick what suits you and Jadwali adds up energy, protein, fibre and calcium.',mKcal:'Energy',tipKcal:'Add an extra snack between meals, such as a banana, 2 dates and a brown pita (≈320 kcal), to get closer to your needs ({k} kcal).',
+plFind:'Protein in your planned meals: {p} g (target: at least {t} g)',plFindGap:'; still needed: {g}',gFiber:'fibre',gCa:'calcium',gProt:'protein',
+mProt:'Protein',mFiber:'Fibre',mCa:'Calcium',unitG:'g',unitMg:'mg',
+tipsH:'Ways to close the gap',tipSwap:'Swap {s} to “{x}”: +{v} {u} {n}',apply:'Apply',tipFruit:'Add a piece of fruit or a vegetable side (+3 to 4 g fibre) with an extra glass of water.',tipOk:'Today’s meals cover protein, fibre and calcium.',tipCaB:'Add an extra cup of laban to the calcium snack at its safe time (+280 mg); don’t add calcium to meals because the capsules follow them.',tipCaP:'Add a cup of low-fat laban or yogurt to one of your meals (+280 mg).',
+snP:'After physiotherapy',snCa:'Calcium snack',noDairyB:'Dairy-free',fatM:'Moderate fat',fatL:'Low fat',trW:'May trigger your heartburn: {x}',other:'Another dish',
+caNone:'No safe time today',
+guH:'Symptom log',guP:'Log your heartburn, what you ate and any side effects each day. Jadwali will spot what triggers your heartburn and show you how to handle each symptom.',seH:'Side effects today',flH:'My food log today',flP:'Log what you actually ate, and Jadwali counts the protein and energy you had against your needs.',flOf:'of {t} g',flNone:'Nothing logged yet. Tap “Ate it” on your meals, or add what you ate from the list.',flOk:'Great! You reached your goal today. Keep it up: enough protein protects your thigh muscle while you recover.',flGap:'You are {g} g of protein short. Try adding: {x}.',flRemain:'You are {g} g of protein short, and your remaining planned meals cover it: {x}. Don’t skip them.',flTmr:'You are {g} g of protein short today. Don’t eat anything extra now, so heartburn doesn’t get worse before bed; tomorrow, keep both of your snacks, as they complete your goal.',flRemain2:'You are {g} g of protein short. Your remaining meals ({x}) cover {r} g; for the rest, try adding: {y}.',flDairy:' Keep laban or yogurt 2 h away from the capsules.',flLow:'If your intake stays below 75% of your needs for more than 2 days, tell your clinical dietitian.',flFC:'Energy {k} of {t} kcal · fibre {f} g · calcium {c} mg',flKLow:'Your energy today is below your needs, and your goal is to keep your weight. Tomorrow, don’t skip your snacks, and you can add a banana, 2 dates and a brown pita (≈320 kcal) between meals.',flKHigh:'Your energy today is above your needs. Your goal is to keep your weight, so make portions a little smaller tomorrow.',flMeals:'Your planned meals today',flExtra:'Other foods you ate',flAte:'Ate it',flAteOn:'✓ Ate it',flMore:'More',flLess:'Less',fl_e1:'1 boiled egg',fl_e2:'2 boiled eggs',flToast:'Protein goal reached today!',seP:'Tap a card to see how to handle the symptom, then log it if you had it today.',seeTip:'Tap to see what to do',seLog:'Log it for today',seUnlog:'Remove from today',seLogged:'Logged today',tapSee:'Tap to see the answer',tapBack:'Tap to flip back',se_nau:'Nausea',se_dia:'Diarrhoea',se_cons:'Constipation',se_taste:'Metallic or bitter taste',se_dark:'Dark stool or tongue',st_nau:'Eat small amounts often, avoid fatty food and sip water. Call your doctor if vomiting keeps coming back.',st_diaA:'Common with antibiotics, so keep taking your treatment. ',st_dia:'Drink plenty and eat light (rice, banana, soup). Call your doctor if it is watery 3 or more times a day or comes with fever; go to the emergency department if you see blood.',st_cons:'Add fibre gradually (vegetables, fruit, oats, brown bread), drink water and move as your physiotherapist advises. Tell your doctor if 2 days pass without a bowel movement.',st_tasteA:'A temporary effect of some antibiotics. Rinse your mouth with water and don’t stop the medicine.',st_taste0:'Ask your pharmacist; it may come from one of your medicines.',st_darkB:'Expected with bismuth and harmless. Go to the emergency department if stool is black and sticky, or comes with dizziness or vomiting blood.',st_dark0:'Black stool without bismuth therapy needs a doctor’s review today, and the emergency department if you feel dizzy or vomit blood.',logH:'Day {n} log',hbL:'Heartburn episodes today',regL:'Regurgitation (sour taste in mouth)',nightL2:'Heartburn woke me at night',trH:'What happened today?',autoSave:'Saved automatically.',
+tr_fat:'Fried or fatty food',tr_spicy:'Spicy food',tr_coffee:'Lots of coffee or tea',tr_fizzy:'Fizzy drinks',tr_mint:'Mint',tr_choc:'Chocolate',tr_tomato:'Tomato or citrus',tr_big:'A large meal',tr_late:'Ate within 3 h of bedtime',tr_lie:'Lay down after eating',
+chH:'Last 7 days: {n} episodes',chH0:'Last 7 days: no episodes',chGoal:'Your goal is ≤2 episodes a week after 4 weeks of treatment.',noLog:'Not logged',
+wkHb:'Days with heartburn',wkReg:'Days with regurgitation',wkNight:'Disturbed nights',
+tgH:'Your possible triggers',tgNone:'Log at least 3 days, two of them with the same trigger, to see a pattern.',tgRow:'{x}: {a} episodes on those days vs {b} on others',tgNote:'This is a pattern in your log, not a diagnosis; discuss it with your clinical dietitian.',
+calmH:'To ease heartburn',calm:['Small meals: 3 meals and 2 to 3 snacks','Grilled or baked instead of fried','Avoid your own triggers, not every food','Don’t lie down within 3 hours of your last meal','Raise the head of the bed'],
+myTrig:' From your log, your possible triggers: {x}.'});
+const fName=o=>o?(S.lang==='ar'?o.ar:o.en):'';
+const fBy=(k,id)=>FOOD[k].find(o=>o.id===id);LASTFLIP='';
+const FL=[['egg1',{ar:'بيضة مسلوقة',en:'Boiled egg',qa:'1 كبيرة',qe:'1 large',p:6.3,f:0,ca:25,k:78}],['pita'],['foul'],['tuna'],['ch100'],['fish100'],['meat'],['lsoup'],['rice1'],['laban',null,1],['yog',null,1],['cheese',null,1],['milk',{ar:'حليب قليل الدسم',en:'Low-fat milk',qa:'كوب (240 مل)',qe:'1 cup (240 ml)',p:8.2,f:0,ca:305,k:102},1],['dates2'],['banana']];
+const FLI=Object.fromEntries(FL.map(([k,o,d])=>[k,{...(o||ING[k]),d:!!d}]));
+const flNm=k=>S.lang==='ar'?FLI[k].ar:FLI[k].en;
+const foodDay=()=>{S.food=S.food||{};return S.food[S.day]??={x:{}}};
+function eaten(d,P){const F=(S.food||{})[d];if(!F)return null;const TT=plateTotals(d,P),parts=[];const add=(o,n=1)=>{if(o)parts.push([o,n])};
+  if(F.bf)add(TT.M.bf);if(F.lu)add(TT.M.lu);if(F.di)add(TT.M.di);if(F.pr&&TT.pr)add(TT.pr.o);if(F.ca&&TT.ca)add(TT.ca.o);
+  for(const [k,n] of Object.entries(F.x||{}))if(n>0&&FLI[k])add(FLI[k],n);
+  const sum=key=>parts.reduce((a,[o,n])=>a+(+o[key]||0)*n,0);return {n:parts.length,p:Math.round(sum('p')),f:Math.round(sum('f')),c:Math.round(sum('ca')),k:Math.round(sum('k'))}}
+function protTip(gap){const O=[[t('fl_e1'),6.3],[flNm('laban'),8.1,1],[flNm('yog'),8.9,1],[t('fl_e2'),12.6],[flNm('lsoup'),13.4],[flNm('fish100'),24.8],[flNm('tuna'),25.5],[flNm('meat'),26],[flNm('ch100'),31]];
+  let pick=O.find(x=>x[1]>=gap);pick=pick?[pick]:null;
+  if(!pick){let best=null;for(let i=0;i<O.length;i++)for(let j=i;j<O.length;j++){const v=O[i][1]+O[j][1];if(v>=gap&&(!best||v<best.v))best={v,a:[O[i],O[j]]}}pick=best?best.a:[O[8],O[6]]}
+  return {x:pick.map(([n,v])=>`${n} (+${v} ${t('unitG')})`).join(t('and')),d:hasTet()&&pick.some(x=>x[2])}}
+function renderFoodLog(P,TT,cc){const F=(S.food||{})[S.day]||{x:{}},E=eaten(S.day,P)||{n:0,p:0,f:0,c:0},tg=cc.prot,pct=tg?E.p/tg:0;
+  const col=!E.n?'var(--line)':pct>=.95?'var(--ok)':pct>=.75?'var(--meal)':'var(--warn)',R=46,C=2*Math.PI*R,dash=Math.min(1,pct)*C;
+  const ring=`<svg class="flr" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>`;
+  let msg;if(!E.n)msg=`<p class="cap">${esc(t('flNone'))}</p>`;else if(pct>=.95)msg=`<p class="flm ok">${esc(t('flOk'))}</p>`;else{const gap=tg-E.p,rem=[['bf',TT.M.bf,t('bf')],['lu',TT.M.lu,t('lu')],['di',TT.M.di,t('di')],['pr',TT.pr&&TT.pr.o,TT.pr&&t(TT.pr.x.post?'snP':'i_prot')],['ca',TT.ca&&TT.ca.o,t('snCa')]].filter(([k,o])=>o&&!F[k]&&!F.di),rp=rem.reduce((a,[,o])=>a+o.p,0),rl=rem.map(x=>x[2]).join(t('comma'));
+    let m;if(F.di)m=L2('flTmr',{g:Math.round(gap)});else if(rp>=gap)m=L2('flRemain',{g:Math.round(gap),x:rl});else{const tp=protTip(gap-rp);m=(rp?L2('flRemain2',{g:Math.round(gap),x:rl,r:Math.round(rp),y:tp.x}):L2('flGap',{g:Math.round(gap),x:tp.x}))+(tp.d?t('flDairy'):'')}
+    msg=`<p class="flm">${esc(m)}</p>`+(pct<.75&&F.di?`<p class="cap">${esc(t('flLow'))}</p>`:'')}
+  const meal=(k,o,lab)=>o?`<div class="flrow"><span class="fi sm">${FI[DI[o.id]]||''}</span><div><b>${esc(lab)}</b><span>${esc(fName(o))} · ${esc(L2('protG',{p:o.p}))} · ${o.k} ${esc(t('kcalU'))}</span></div><button type="button" class="btn${F[k]?' on':''}" data-flm="${k}" aria-pressed="${!!F[k]}">${esc(t(F[k]?'flAteOn':'flAte'))}</button></div>`:'';
+  const meals=meal('bf',TT.M.bf,t('bf'))+meal('lu',TT.M.lu,t('lu'))+meal('di',TT.M.di,t('di'))+(TT.pr?meal('pr',TT.pr.o,t(TT.pr.x.post?'snP':'i_prot')):'')+(TT.ca?meal('ca',TT.ca.o,t('snCa')):'');
+  const items=FL.map(([k])=>{const o=FLI[k],n=(F.x||{})[k]||0;return `<div class="fli${n?' on':''}"><div><b>${esc(flNm(k))}</b><span>${esc(S.lang==='ar'?o.qa:o.qe)} · ${o.p} ${esc(t('unitG'))} ${esc(t('gProt'))} · ${o.k} ${esc(t('kcalU'))}</span></div><div class="stp"><button type="button" class="ib" data-fls="${k}" aria-label="${esc(t('flLess'))}" ${n?'':'disabled'}>−</button><b>${n}</b><button type="button" class="ib" data-fla="${k}" aria-label="${esc(t('flMore'))}">+</button></div></div>`}).join('');
+  return `<div class="card fl"><h2>${esc(t('flH'))}</h2><p class="cap">${esc(t('flP'))}</p>
+  <div class="flsum"><div class="flring">${ring}<div class="flc"><b>${E.p}</b><span>${esc(L2('flOf',{t:tg}))}</span></div></div><div class="flmsg">${msg}${E.n?`<p class="cap">${esc(L2('flFC',{k:E.k.toLocaleString('en-US'),t:cc.kcal.toLocaleString('en-US'),f:E.f,c:E.c}))}</p>`+(F.di&&E.k<cc.kcal*.85?`<p class="cap">${esc(t('flKLow'))}</p>`:F.di&&E.k>cc.kcal*1.15?`<p class="cap">${esc(t('flKHigh'))}</p>`:''):''}</div></div>
+  <h3>${esc(t('flMeals'))}</h3><div class="flmeals">${meals}</div>
+  <h3>${esc(t('flExtra'))}</h3><div class="flitems">${items}</div></div>`}
+function flChange(fn){const P=plan('after').I,tg=calc().prot,b=(eaten(S.day,P)||{p:0}).p;fn();save();const a=(eaten(S.day,P)||{p:0}).p;renderPlate();if(b<tg*.95&&a>=tg*.95)toast(t('flToast'))}
+
+const FI={"egg": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M24 7c-8 0-14 12-14 21a14 14 0 0 0 28 0C38 19 32 7 24 7z\" fill=\"#fffdf6\" stroke=\"#e3d6b0\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"29\" r=\"7\" fill=\"#ffb81f\"/><circle cx=\"21.5\" cy=\"26.5\" r=\"2\" fill=\"#ffe08a\"/></svg>", "oats": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><ellipse cx=\"24\" cy=\"21\" rx=\"16\" ry=\"4.5\" fill=\"#f3dcb2\"/><circle cx=\"17\" cy=\"20\" r=\"1.6\" fill=\"#c9a06a\"/><circle cx=\"23\" cy=\"22\" r=\"1.6\" fill=\"#c9a06a\"/><circle cx=\"29\" cy=\"19.5\" r=\"1.6\" fill=\"#c9a06a\"/><path d=\"M27 14c4-4 9-3 11 0-3 3-8 3-11 0z\" fill=\"#ffd23f\"/><path d=\"M8 21h32c0 9-7 16-16 16S8 30 8 21z\" fill=\"#d9621b\"/><path d=\"M14 27c2 3 6 5 10 5\" stroke=\"#f6a56b\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "can": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M9 17v14c0 3 7 5 15 5s15-2 15-5V17\" fill=\"#2342c9\"/><ellipse cx=\"24\" cy=\"17\" rx=\"15\" ry=\"5\" fill=\"#a9b8f5\"/><ellipse cx=\"24\" cy=\"17\" rx=\"11\" ry=\"3\" fill=\"#8094ea\"/><path d=\"M15 27c4-4 10-4 14 0-4 4-10 4-14 0z\" fill=\"#fff\"/><path d=\"M29 27l5-3v6z\" fill=\"#fff\"/><circle cx=\"18.5\" cy=\"26.4\" r=\"1\" fill=\"#2342c9\"/></svg>", "cheese": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M7 33l3-12 30-6v18z\" fill=\"#ffd23f\"/><path d=\"M7 33h33v4H7z\" fill=\"#f0b400\"/><path d=\"M10 21l30-6\" stroke=\"#f0b400\" stroke-width=\"2\"/><circle cx=\"19\" cy=\"27\" r=\"2.6\" fill=\"#f0b400\"/><circle cx=\"31\" cy=\"24\" r=\"2\" fill=\"#f0b400\"/><circle cx=\"33\" cy=\"30\" r=\"1.6\" fill=\"#f0b400\"/></svg>", "chicken": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M19 29c-6-4-6-14 2-18 8-4 18 2 17 11-1 8-10 12-19 7z\" fill=\"#c9762e\"/><path d=\"M24 15c3-1 7 0 9 3\" stroke=\"#e8a35f\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M19 29l-7 7\" stroke=\"#f3ead8\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"9.5\" cy=\"36\" r=\"3.2\" fill=\"#f3ead8\"/><circle cx=\"12\" cy=\"39.5\" r=\"3.2\" fill=\"#f3ead8\"/></svg>", "fish": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 24c7-10 21-12 30 0-9 12-23 10-30 0z\" fill=\"#3a8fc4\"/><path d=\"M35 24l8-7v14z\" fill=\"#2c74a3\"/><path d=\"M17 17c2 4 2 10 0 14\" stroke=\"#7cc0e8\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"12\" cy=\"22\" r=\"1.8\" fill=\"#fff\"/><path d=\"M22 20c3 1 6 1 9 0\" stroke=\"#7cc0e8\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "rice": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><ellipse cx=\"24\" cy=\"33\" rx=\"19\" ry=\"6\" fill=\"#ffffff\" stroke=\"#e2dccb\" stroke-width=\"2\"/><path d=\"M9 31c1-11 29-11 30 0z\" fill=\"#f2b45a\"/><circle cx=\"17\" cy=\"27\" r=\"1.2\" fill=\"#fff4d6\"/><circle cx=\"24\" cy=\"25\" r=\"1.2\" fill=\"#fff4d6\"/><circle cx=\"30\" cy=\"27.5\" r=\"1.2\" fill=\"#fff4d6\"/><path d=\"M20 22c0-4 8-5 9-1 1 3-2 5-5 5s-4-2-4-4z\" fill=\"#8a4b25\"/><circle cx=\"33\" cy=\"22\" r=\"2.4\" fill=\"#3c9a4e\"/></svg>", "soup": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M18 8c-2 3 2 4 0 7M25 7c-2 3 2 4 0 7M32 8c-2 3 2 4 0 7\" stroke=\"#b3ad9e\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"24\" cy=\"22\" rx=\"17\" ry=\"4.5\" fill=\"#e8a23c\"/><path d=\"M7 22h34c0 9-8 15-17 15S7 31 7 22z\" fill=\"#2342c9\"/><path d=\"M12 28c3 4 7 5 12 5\" stroke=\"#6f84e6\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"21.5\" r=\"1.4\" fill=\"#c9762e\"/><circle cx=\"27\" cy=\"22.5\" r=\"1.4\" fill=\"#c9762e\"/></svg>", "yogurt": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M13 17h22l-3 21H16z\" fill=\"#ffffff\" stroke=\"#c9d2f2\" stroke-width=\"2\"/><path d=\"M14 24h20l-1 7H15z\" fill=\"#2342c9\"/><rect x=\"11\" y=\"13\" width=\"26\" height=\"5\" rx=\"2\" fill=\"#8094ea\"/><path d=\"M27 7c3 1 4 4 2 6\" stroke=\"#3c9a4e\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "laban": "<svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M15 9h18l-2.5 30h-13z\" fill=\"#dfe6f7\" stroke=\"#6f84c4\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M16.2 17h15.6l-1.7 20h-12.2z\" fill=\"#ffffff\"/><path d=\"M16.2 17c3 2 6 2 7.8 0s4.8-2 7.8 0\" stroke=\"#6f84c4\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M20 23v9\" stroke=\"#dfe6f7\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>"},DI={"bf1": "egg", "bf2": "oats", "bf4": "can", "bf6": "cheese", "lu1": "chicken", "lu2": "fish", "lu3": "rice", "di2": "soup", "di1": "fish", "di3": "chicken", "di6": "yogurt", "pr1": "laban", "pr2": "can", "ca1": "yogurt", "ca2": "can"},SEI={"nau": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"10\" r=\"1.2\" fill=\"currentColor\"/><path d=\"M7.5 16q1.5-1.6 3 0t3 0 3 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>", "dia": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 3s-5 6-5 9.5a5 5 0 0 0 10 0C14 9 9 3 9 3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M17 9s-3 3.6-3 5.8a3 3 0 0 0 6 0C20 12.6 17 9 17 9z\" fill=\"currentColor\"/></svg>", "cons": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "taste": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 10q9-5 18 0-9 9-18 0z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M9 13.5c0 3 1.4 5 3 5s3-2 3-5\" fill=\"currentColor\"/></svg>", "dark": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"currentColor\" opacity=\".85\"/><circle cx=\"9\" cy=\"9\" r=\"2\" fill=\"#fff\" opacity=\".55\"/></svg>"},NAVI={"setup": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>", "today": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/><circle cx=\"12\" cy=\"15\" r=\"1.3\" fill=\"currentColor\" stroke=\"none\"/>", "plate": "<circle cx=\"13\" cy=\"12\" r=\"7.5\"/><circle cx=\"13\" cy=\"12\" r=\"4\"/><path d=\"M3.5 4v5.5M2 4v4a1.5 1.5 0 0 0 3 0V4M3.5 9.5V20\"/>", "gut": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2.5\"/><path d=\"M9 4V2.8h6V4\"/><path d=\"M8 13h2l1.5-3 2 6 1.5-3H16\"/>", "play": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4v3h-4z\"/>", "ask": "<path d=\"M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z\"/><path d=\"M8 10h8M8 13h5\"/>", "dash": "<path d=\"M4 20h16\"/><rect x=\"6\" y=\"11\" width=\"3\" height=\"7\" rx=\"1\"/><rect x=\"11\" y=\"7\" width=\"3\" height=\"11\" rx=\"1\"/><rect x=\"16\" y=\"13\" width=\"3\" height=\"5\" rx=\"1\"/>"};
+
+const allowed=k=>FOOD[k].filter(o=>!(hasTet()&&o.d));
+function dayMenu(d){const m=(S.menu&&S.menu.days&&S.menu.days[d])||{},TRd=triggers(),pick=(k,off)=>{const A0=allowed(k),A1=A0.filter(o=>!dishTrig(o,TRd).length),L=A1.length?A1:A0;return A0.find(o=>o.id===m[k])||L[((d+off)%L.length+L.length)%L.length]};return {bf:pick('bf',-1),lu:pick('lu',1),di:pick('di',3)}}
+function snackOf(P,id){const x=P.find(y=>y.id===id);return x?{x,o:fBy(id==='ca'?'ca':'pr',x.opt)}:null}
+function plateTotals(d,P){
+  const M=dayMenu(d),pr=snackOf(P,'prot'),ca=snackOf(P,'ca'),items=[M.bf,M.lu,M.di,pr&&pr.o,ca&&ca.o].filter(Boolean);
+  return {M,pr,ca,p:items.reduce((s,o)=>s+o.p,0),f:items.reduce((s,o)=>s+o.f,0),c:items.reduce((s,o)=>s+o.ca,0),k:items.reduce((s,o)=>s+(o.k||0),0)};
+}
+function triggers(){
+  const G=S.gi||{},days=Object.keys(G).map(Number).filter(d=>d<=S.day&&G[d]&&G[d].hb!=null),avg=a=>a.reduce((s,d)=>s+(+G[d].hb||0),0)/a.length,out=[];
+  for(const k of TRIG){const w=days.filter(d=>(G[d].tr||[]).includes(k)),wo=days.filter(d=>!(G[d].tr||[]).includes(k));if(w.length>=2&&wo.length>=1){const a=avg(w),b=avg(wo);if(a-b>=1)out.push({k,a:Math.round(a*10)/10,b:Math.round(b*10)/10})}}
+  return out.sort((x,y)=>(y.a-y.b)-(x.a-x.b));
+}
+function giWeek(){const G=S.gi||{},se={};let hb=0,days=0,reg=0,night=0,logged=0;for(let d=Math.max(1,S.day-6);d<=S.day;d++){const g=G[d];if(!g)continue;logged++;hb+=+g.hb||0;if(+g.hb>0)days++;if(g.reg)reg++;if(g.night)night++;(g.se||[]).forEach(k=>se[k]=(se[k]||0)+1)}return {hb,days,reg,night,logged,se}}
+const dishTrig=(o,TR)=>{const ks=TR.map(x=>x.k),hit=[];if(o.fat&&ks.includes('fat'))hit.push(t('tr_fat'));if((o.tg||[]).includes('tomato')&&ks.includes('tomato'))hit.push(t('tr_tomato'));return hit};
+function renderPlate(){
+  const d=S.day,P=plan('after').I,TT=plateTotals(d,P),cc=calc(),TR=triggers(),bq=hasTet(),g=k=>P.find(x=>x.id===k);
+  const meter=(lab,v,tgt,u,lo)=>{const mx=Math.max(tgt*1.35,v),ok=v>=(lo||tgt);return `<div class="mt"><span>${esc(t(lab))}</span><div class="bar"><i style="width:${Math.min(100,v/mx*100)}%" class="${ok?'ok':''}"></i><em style="inset-inline-start:${tgt/mx*100}%"></em></div><b class="${ok?'okc':''}">${v.toLocaleString('en-US')} <small>/ ${tgt.toLocaleString('en-US')} ${esc(u)}</small></b></div>`};
+  const gaps=[],pLow=TT.p<cc.prot*0.95;if(pLow)gaps.push(t('gProt'));if(TT.f<fibT())gaps.push(t('gFiber'));if(TT.c<1000)gaps.push(t('gCa'));
+  const tips=[];
+  const best=(key,nut,u)=>{let bestT=null;for(const s of (nut==='ca'&&bq?[]:['bf','lu','di'])){const cur=TT.M[s];for(const o of allowed(s)){const gain=o[nut]-cur[nut];if(gain>0&&TT.p-cur.p+o.p>=cc.prot-5&&(!bestT||gain>bestT.v))bestT={s,o,v:gain}}}
+    if(nut==='ca'&&bq&&TT.ca){for(const o of FOOD.ca){const gain=o.ca-TT.ca.o.ca;if(gain>0&&(!bestT||gain>bestT.v))bestT={s:'ca',o,v:gain}}}
+    if(bestT)tips.push(`<li><span>${esc(L2('tipSwap',{s:bestT.s==='ca'?t('snCa'):t(bestT.s),x:fName(bestT.o),v:bestT.v,u:t(u),n:t(key)}))}</span><button class="link" type="button" data-swap="${bestT.s}:${bestT.o.id}">${esc(t('apply'))}</button></li>`)};
+  if(TT.k<cc.kcal*.9)tips.push(`<li><span>${esc(L2('tipKcal',{k:cc.kcal.toLocaleString('en-US')}))}</span></li>`);
+  if(TT.f<fibT()){best('gFiber','f','unitG');tips.push(`<li><span>${esc(t('tipFruit'))}</span></li>`)}
+  if(TT.c<1000){best('gCa','ca','unitMg');tips.push(`<li><span>${esc(t(bq?'tipCaB':'tipCaP'))}</span></li>`)}
+  if(pLow)best('gProt','p','unitG');
+  const card=(slot,o,time,sel,list,extra)=>{const tw=dishTrig(o,TR);return `<div class="card dish"><div class="dh"><b>${esc(slot)}</b><span class="tm">${esc(time||'')}</span></div><div class="dnr"><span class="fi">${FI[DI[o.id]]||''}</span><p class="dn">${esc(fName(o))}</p></div>
+    <div class="chips2"><span>${o.k} ${esc(t('kcalU'))}</span><span>${esc(L2('protG',{p:o.p}))}</span><span>${o.f} ${esc(t('unitG'))} ${esc(t('gFiber'))}</span><span>${o.ca} ${esc(t('unitMg'))} ${esc(t('gCa'))}</span><span class="${o.fat?'fm':'fl'}">${esc(t(o.fat?'fatM':'fatL'))}</span>${bq&&!o.d&&sel!=='pr'&&sel!=='ca'?`<span class="nd">${esc(t('noDairyB'))}</span>`:''}</div>
+    ${ingTable(o)}${tw.length?`<p class="trw">${esc(L2('trW',{x:tw.join(t('comma'))}))}</p>`:''}${extra||''}
+    <label class="sel"><span>${esc(t('other'))}</span><select data-menu="${sel}">${list.map(x=>`<option value="${x.id}"${x.id===o.id?' selected':''}>${esc(fName(x))}</option>`).join('')}</select></label></div>`};
+  let snacks='';
+  if(TT.pr)snacks+=card(t(TT.pr.x.post?'snP':'i_prot'),TT.pr.o,clk(TT.pr.x.r),'pr',FOOD.pr);
+  if(bq){if(TT.ca)snacks+=card(t('snCa'),TT.ca.o,clk(TT.ca.x.r),'ca',FOOD.ca);else snacks+=`<div class="card dish"><div class="dh"><b>${esc(t('snCa'))}</b></div><p class="cap">${esc(t('caNone'))}</p></div>`}
+  $('plateSec').innerHTML=`<div class="card">
+    <div class="dtop"><div><h2>${esc(t('plH'))}</h2><p class="cap">${esc(t('plP'))}</p></div>${dayNav()}</div>
+    <h3>${esc(L2('plFind',{p:TT.p,t:cc.prot})+(gaps.length?L2('plFindGap',{g:gaps.join(t('comma'))}):''))}</h3>
+    <div class="meters">${meter('mKcal',TT.k,cc.kcal,t('kcalU'),Math.round(cc.kcal*.9))}${meter('mProt',TT.p,cc.prot,t('unitG'))}${meter('mFiber',TT.f,fibT(),t('unitG'))}${meter('mCa',TT.c,1000,t('unitMg'))}</div>
+    <h3 style="margin-top:16px">${esc(t('tipsH'))}</h3><ul class="tips">${tips.length?tips.join(''):`<li class="g"><span>${esc(t('tipOk'))}</span></li>`}</ul>
+  </div>
+  ${renderFoodLog(P,TT,cc)}
+  <div class="dishes">${card(t('bf'),TT.M.bf,g('bf')&&clk(g('bf').r),'bf',allowed('bf'))}${card(t('lu'),TT.M.lu,g('lu')&&clk(g('lu').r),'lu',allowed('lu'))}${card(t('di'),TT.M.di,g('di')&&clk(g('di').r),'di',allowed('di'))}${snacks}</div>`;
+}
+function dayNav(){return `<div class="dnav"><span class="dl">${esc(L2('dayN',{n:S.day,t:14}))}</span><button class="ib" type="button" data-pday="-1" ${S.day<=1?'disabled':''} aria-label="${esc(t('prevD'))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" type="button" data-pday="1" ${S.day>=14?'disabled':''} aria-label="${esc(t('nextD'))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}
+function renderGut(){
+  const d=S.day,G=S.gi||{},g=G[d]||{hb:null,reg:0,night:0,tr:[]},TR=triggers(),W=giWeek();
+  const bars=Array.from({length:14},(_,i)=>{const k=i+1,x=G[k],v=x&&x.hb!=null?+x.hb:null,h=v==null?0:Math.max(6,Math.min(100,v/5*100));const c=v==null?'nl':v===0?'z':v<=2?'m':'h';return `<div class="gb${k===d?' cur':''}"><span class="gv">${v==null?'':v}</span><div class="gt"><i class="${c}" style="height:${v==null?100:h}%"></i></div><span class="gd">${k}</span></div>`}).join('');
+  $('gutSec').innerHTML=`<div class="card">
+    <div class="dtop"><div><h2>${esc(t('guH'))}</h2><p class="cap">${esc(t('guP'))}</p></div>${dayNav()}</div>
+    <h3>${esc(L2('logH',{n:d}))}</h3>
+    <div class="hbrow"><span>${esc(t('hbL'))}</span><div class="stepper"><button class="ib" type="button" data-hb="-1" aria-label="-">−</button><b>${g.hb==null?0:g.hb}</b><button class="ib" type="button" data-hb="1" aria-label="+">+</button></div></div>
+    <label class="chk"><input type="checkbox" data-gi="reg"${g.reg?' checked':''}><span>${esc(t('regL'))}</span></label>
+    <label class="chk"><input type="checkbox" data-gi="night"${g.night?' checked':''}><span>${esc(t('nightL2'))}</span></label>
+    <p class="lg">${esc(t('trH'))}</p><div class="trs">${TRIG.map(k=>`<button type="button" data-tr="${k}" aria-pressed="${(g.tr||[]).includes(k)}">${esc(t('tr_'+k))}</button>`).join('')}</div>
+    <p class="lg">${esc(t('seH'))}</p><p class="cap" style="margin-top:-4px">${esc(t('seP'))}</p><div class="scards">${SE.map(k=>{const on=(g.se||[]).includes(k),fr=LASTFLIP==='s'+k?' flipnew':'',c=SCC[k];
+      if(!SEOPEN.has(k))return `<button type="button" class="sc${on?' on':''}${fr}" data-sc="${k}" aria-expanded="false" style="--c:${c}"><span class="si">${SEI[k]}</span><b>${esc(t('se_'+k))}</b>${on?`<em>✓ ${esc(t('seLogged'))}</em>`:`<small>${esc(t('seeTip'))}</small>`}</button>`;
+      const x=seTip(k);return `<div class="sc back${x.r?' r':''}${on?' on':''}${fr}" style="--c:${c}"><button type="button" class="scb" data-sc="${k}" aria-expanded="true"><span class="hd2"><span class="si">${SEI[k]}</span><b>${esc(t('se_'+k))}</b></span><span class="qa">${esc(x.t)}</span></button><div class="acts2"><button type="button" class="btn${on?'':' pri'}" data-se="${k}">${esc(t(on?'seUnlog':'seLog'))}</button><button type="button" class="link" data-sc="${k}">${esc(t('tapBack'))}</button></div></div>`}).join('')}</div>
+    <p class="sample">${esc(t('autoSave'))}</p>
+  </div>
+  <div class="card">
+    <h3>${esc(W.hb?L2('chH',{n:W.hb}):t('chH0'))}</h3><p class="cap">${esc(t('chGoal'))}</p>
+    <div class="gchart">${bars}</div>
+    <ul class="hleg"><li><i class="z"></i>0</li><li><i class="m"></i>1–2</li><li><i class="h"></i>3+</li><li><i class="nl"></i>${esc(t('noLog'))}</li></ul>
+    <div class="targets wk"><div class="t"><span>${esc(t('wkHb'))}</span><b>${W.days}<small>/7</small></b></div><div class="t"><span>${esc(t('wkReg'))}</span><b>${W.reg}<small>/7</small></b></div><div class="t"><span>${esc(t('wkNight'))}</span><b>${W.night}<small>/7</small></b></div></div>
+    <h3>${esc(t('tgH'))}</h3>${TR.length?`<ul class="alerts">${TR.map(x=>`<li class="a">${esc(L2('tgRow',{x:t('tr_'+x.k),a:x.a,b:x.b}))}</li>`).join('')}</ul><p class="sample">${esc(t('tgNote'))}</p>`:`<p class="cap">${esc(t('tgNone'))}</p>`}
+    <h3 style="margin-top:16px">${esc(t('calmH'))}</h3><ul class="cl">${T[S.lang].calm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  </div>`;
+}
+const giDay=()=>{S.gi=S.gi||{};return S.gi[S.day]??={hb:0,reg:0,night:0,tr:[],se:[]}};
+const SE=['nau','dia','cons','taste','dark'];
+function seTip(k){const abx=hasAbx(),bq=hasTet();if(k==='dia')return {t:(abx?t('st_diaA'):'')+t('st_dia')};if(k==='taste')return {t:t(abx?'st_tasteA':'st_taste0')};if(k==='dark')return bq?{t:t('st_darkB')}:{t:t('st_dark0'),r:1};return {t:t('st_'+k)}}
+
+const L2=(k,r)=>Object.entries(r).reduce((s,[a,b])=>s.split('{'+a+'}').join(b),t(k));
+
+/* ---------- stage 10: review fixes (adherence, portions & needs basis, PPI product/timing, demo bar) ---------- */
+Object.assign(T.ar,{stAdhD:'الالتزام (الأيام {d})',
+ingH:'مكونات الحصة وحسابها',ingT:'المجموع',
+
+basisH:'طريقة حساب الاحتياجات',
+bE:'الطاقة: Mifflin-St Jeor = 10×{w} + 6.25×{h} − 5×{a} {s} = {ree} سعرة؛ × نشاط 1.2 × إجهاد 1.1 = {raw} ← {k} سعرة (≈{pk} سعرة/كجم).',
+bP:'البروتين: 1.6 غ/كجم × {w} كجم = {raw} غ ← {p} غ (ESPEN للجراحة 2017: 1.5 غ/كجم).',
+bF:'السوائل: Holliday–Segar = 1,500 مل + 20 مل × ({w} − 20) = {raw} مل ← {f} لتر.',
+bO:'الألياف {fi} غ والكالسيوم 1,000 ملغ يومياً حسب DRI.',
+pn_eso:'إيزوميبرازول',pn_ome:'أوميبرازول',pn_pan:'بانتوبرازول',pn_oth2:'آخر',pn_oth:'مثبط الحموضة',
+pt_auto:'تلقائي حسب النشرة: {x}',pt_b60:'قبل الوجبة بساعة',pt_b30:'قبل الوجبة بنصف ساعة',pt_after:'بعد الوجبة (مع كبسولات Pylera)',
+pn_note_b60:'نشرة إيزوميبرازول: يؤخذ قبل الوجبة بساعة على الأقل.',pn_note_after:'نشرة Pylera: أوميبرازول مع الكبسولات بعد وجبتي الفطور والعشاء.',pn_note_b30:'قبل الوجبة بنصف ساعة؛ طابقه مع وصفة الطبيب.',
+f_py:'Pylera (3 كبسولات)',f_sep:'بزموث + تتراسيكلين + ميترونيدازول',
+i_ppiN:'{n} (مثبط الحموضة)',s_ppi30:'قبل {m} بنصف ساعة',s_ppiA:'بعد {m}',s_ppiAP:'بعد {m} مع كبسولات Pylera',
+w_ppi_b60:'يثبّط مضخات الحمض التي تنشط مع الطعام، لذا يعمل أفضل قبل الوجبة. نشرة إيزوميبرازول: قبل الوجبة بساعة على الأقل.',w_ppi_b30:'يثبّط مضخات الحمض التي تنشط مع الطعام، لذا يؤخذ قبل الوجبة؛ التوقيت حسب وصفة الطبيب.',w_ppi_after:'نشرة Pylera تنص على أخذ أوميبرازول مع الكبسولات بعد وجبتي الفطور والعشاء، وجدولي يتبع ذلك.',
+r1_b60:'{n} قبل الوجبة بساعة على الأقل حسب نشرته.',r1_b30:'{n} قبل الوجبة بنصف ساعة حسب الوصفة.',r1_after:'{n} مع كبسولات Pylera بعد الفطور والعشاء حسب نشرة Pylera.',
+pw_b601:'قبل الفطور بساعة',pw_b602:'قبل الفطور والعشاء بساعة',pw_b301:'قبل الفطور بنصف ساعة',pw_b302:'قبل الفطور والعشاء بنصف ساعة',pw_after1:'بعد الفطور',pw_after2:'بعد الفطور والعشاء',
+dl_tetP:'Pylera (3 كبسولات) ×4 بعد الوجبات وقبل النوم',
+qz_ppiN:'استيقظت الآن. متى تأخذ {n}؟',qz_ppiNA:'انتهيت من الفطور. متى تأخذ {n}؟',qz_ppi30_a:'قبل الفطور بنصف ساعة، على معدة فارغة',qz_ppiA_a:'الآن بعد الفطور مع كبسولات Pylera',qz_ppiA_b:'كان يجب أن آخذه على الريق قبل ساعة',qz_ppiA_c:'مع كوب الشاي بعد ساعتين',
+ppiPh_b60:'على معدة فارغة قبل الوجبة بساعة',ppiPh_b30:'قبل الوجبة بنصف ساعة',ppiPh_after:'بعد الوجبة مع كبسولات Pylera حسب نشرتها',
+demoT:'وضع العرض التجريبي: البيانات المعروضة أمثلة للتوضيح، وليست بيانات مريض.',demoB:'ابدأ الخطة الحقيقية',});
+Object.assign(T.en,{stAdhD:'Adherence (days {d})',
+ingH:'Portion breakdown',ingT:'Total',
+
+basisH:'How the needs are calculated',
+bE:'Energy: Mifflin-St Jeor = 10×{w} + 6.25×{h} − 5×{a} {s} = {ree} kcal; × activity 1.2 × stress 1.1 = {raw} → {k} kcal (≈{pk} kcal/kg).',
+bP:'Protein: 1.6 g/kg × {w} kg = {raw} g → {p} g (ESPEN surgery 2017: 1.5 g/kg).',
+bF:'Fluid: Holliday–Segar = 1,500 ml + 20 ml × ({w} − 20) = {raw} ml → {f} L.',
+bO:'Fibre {fi} g and calcium 1,000 mg a day per the DRI.',
+pn_eso:'Esomeprazole',pn_ome:'Omeprazole',pn_pan:'Pantoprazole',pn_oth2:'Other',pn_oth:'Acid blocker',
+pt_auto:'Automatic per label: {x}',pt_b60:'1 h before the meal',pt_b30:'30 min before the meal',pt_after:'After the meal (with Pylera capsules)',
+pn_note_b60:'Esomeprazole label: at least 1 h before a meal.',pn_note_after:'Pylera label: omeprazole with the capsules after breakfast and dinner.',pn_note_b30:'30 min before the meal; match it to the prescription.',
+f_py:'Pylera (3 capsules)',f_sep:'Bismuth + tetracycline + metronidazole',
+i_ppiN:'{n} (acid blocker)',s_ppi30:'30 min before {m}',s_ppiA:'After {m}',s_ppiAP:'After {m} with the Pylera capsules',
+w_ppi_b60:'It blocks acid pumps that switch on with food, so it works best before a meal. Esomeprazole label: at least 1 h before a meal.',w_ppi_b30:'It blocks acid pumps that switch on with food, so it is taken before the meal; timing per the prescription.',w_ppi_after:'The Pylera label says to take omeprazole with the capsules after breakfast and dinner, and Jadwali follows it.',
+r1_b60:'{n} at least 1 h before a meal, per its label.',r1_b30:'{n} 30 min before a meal, per the prescription.',r1_after:'{n} with the Pylera capsules after breakfast and dinner, per the Pylera label.',
+pw_b601:'1 h before breakfast',pw_b602:'1 h before breakfast and dinner',pw_b301:'30 min before breakfast',pw_b302:'30 min before breakfast and dinner',pw_after1:'after breakfast',pw_after2:'after breakfast and dinner',
+dl_tetP:'Pylera (3 capsules) ×4 after meals and at bedtime',
+qz_ppiN:'You just woke up. When do you take {n}?',qz_ppiNA:'You just finished breakfast. When do you take {n}?',qz_ppi30_a:'30 min before breakfast, on an empty stomach',qz_ppiA_a:'Now, after breakfast, with the Pylera capsules',qz_ppiA_b:'I should have taken it fasting an hour ago',qz_ppiA_c:'With tea two hours later',
+ppiPh_b60:'on an empty stomach 1 h before the meal',ppiPh_b30:'30 min before the meal',ppiPh_after:'after the meal with the Pylera capsules, per its label',
+demoT:'Demo mode: the data shown are examples, not patient data.',demoB:'Start the real plan',});
+function ppiName(){const n=S.rx.ppiN||'eso';return n==='oth'?(String(S.rx.ppiNm||'').trim()||t('pn_oth')):t('pn_'+n)}
+function ppiFull(){const d=String(S.rx.ppiDose||'').trim();return ppiName()+(d?' '+d:'')}
+function ppiAuto(){const n=S.rx.ppiN||'eso';if(n==='ome'&&hasTet()&&(S.rx.bqF||'pylera')==='pylera')return 'after';return n==='eso'?'b60':'b30'}
+function ppiTim(){const v=S.rx.ppiT;return v&&v!=='auto'?v:ppiAuto()}
+const ppiGap=()=>({b60:60,b30:30,after:0}[ppiTim()]);
+function fibT(){return S.p.sex==='f'?25:30}
+function basisOf(){const n=k=>Number(S.p[k])||0,w=n('wt'),h=n('ht'),a=n('age'),m=S.p.sex!=='f',ree=Math.round(10*w+6.25*h-5*a+(m?5:-161)),raw=Math.round(ree*1.32),c=calc();
+  const fraw=w<=10?100*w:w<=20?1000+50*(w-10):1500+20*(w-20);return {w,h,a,m,ree,raw,k:c.kcal,pk:w?Math.round(c.kcal/w):0,praw:Math.round(w*1.6),p:c.prot,fraw:Math.round(fraw),f:c.fluid,fi:m?'30–38':'25'}}
+function basisLines(B){if(!B)return [];return [L2('bE',{w:B.w,h:B.h,a:B.a,s:B.m?'+ 5':'− 161',ree:B.ree.toLocaleString('en-US'),raw:B.raw.toLocaleString('en-US'),k:(+B.k).toLocaleString('en-US'),pk:B.pk}),L2('bP',{w:B.w,raw:B.praw,p:B.p}),L2('bF',{w:B.w,raw:B.fraw.toLocaleString('en-US'),f:B.f}),L2('bO',{fi:B.fi})]}
+function ingTable(o){const r=o.items.map(k=>ING[k]),f1=x=>Math.round(x*10)/10,nut=(p,f,c,k)=>`${Math.round(k||0)} ${t('kcalU')} · ${f1(p)} ${t('unitG')} ${t('gProt')} · ${f1(f)} ${t('unitG')} ${t('gFiber')} · ${Math.round(c)} ${t('unitMg')} ${t('gCa')}`;
+  return `<details class="why ingd"><summary>${esc(t('ingH'))}</summary><ul class="ingl">${r.map(i=>`<li><b>${esc(S.lang==='ar'?i.ar:i.en)}</b> <span>${esc(S.lang==='ar'?i.qa:i.qe)}</span><small>${esc(nut(i.p,i.f,i.ca,i.k))}</small></li>`).join('')}<li class="tot"><b>${esc(t('ingT'))}</b><small>${esc(nut(o.p,o.f,o.ca,o.k))}</small></li></ul></details>`}
+
+/* ---------- day ring ---------- */
+let RING=null;
+function ringSetup(){const ev=[['wake',S.d.wake,'var(--ink)'],['bf',S.d.bf,'var(--meal)'],['lu',S.d.lu,'var(--meal)'],['di',S.d.di,'var(--meal)'],['sl',S.d.sl,'var(--sleep)']];if(S.d.phOn)ev.push(['phS',S.d.ph,'var(--phys)']);return {lab:ev.map(([k,v,c])=>[t(k),mins(v),c,0]),dots:[]}}
+function ringPlan(I,C){const L={wake:'wake',sleep:'sl',phys:'phS'};return {lab:I.filter(x=>L[x.k]||x.k==='meal').map(x=>[t(x.k==='meal'?x.meal:L[x.k]),abs(x.r),COL[x.k],hard(C[x.id]).length]),dots:I.filter(x=>['ppi','quad','tea','dairy','prot'].includes(x.k)).map(x=>[abs(x.r),x.k==='prot'&&x.dairy?'var(--dairy)':COL[x.k],hard(C[x.id]).length])}}
+const ring=$('ring');
+function draw(){const kp=$('kPh');if(kp)kp.hidden=!S.d.phOn;
+  const W=ring.clientWidth,H=ring.clientHeight;if(!W||!H||!RING)return;
+  const cx=W/2,cy=H/2,R=Math.max(60,Math.min(W/2-104,H/2-46)),sw=Math.max(16,R*.17);
+  const pt=(m,r)=>{const a=m/1440*2*Math.PI-Math.PI/2;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const arc=(m1,m2,r)=>{const d=(m2-m1+1440)%1440||1440;const [x1,y1]=pt(m1,r),[x2,y2]=pt(m1+Math.min(d,1439.9),r);return `M${x1} ${y1}A${r} ${r} 0 ${d>720?1:0} 1 ${x2} ${y2}`};
+  const wk=mins(S.d.wake),sl=mins(S.d.sl),dots=RING.dots;
+  let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--awake)" stroke-width="${sw}"/>`;
+  o+=`<path d="${arc(wk,sl,R)}" fill="none" stroke="var(--band)" stroke-width="${sw}"/><path d="${arc(sl,wk,R)}" fill="none" stroke="var(--sleep)" stroke-width="${sw}"/>`;
+  for(let h=0;h<24;h++){const [a,b]=pt(h*60,R-sw/2-4),[c,d]=pt(h*60,R-sw/2-(h%6?8:14));o+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--mute)" stroke-width="${h%6?1:2}"/>`}
+  if(R>=105&&!dots.length)[0,6,12,18].forEach(h=>{const [x,y]=pt(h*60,R-sw/2-30);o+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" fill="var(--mute)">${String(h).padStart(2,'0')}</text>`});
+  const sd=dots.slice().sort((a,b)=>a[0]-b[0]);
+  sd.forEach((d,i)=>{let k=0;for(let j=0;j<i;j++)if(Math.abs(sd[j][0]-d[0])<20)k++;const [x,y]=pt(d[0],R-sw/2-16-k*13);o+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${d[1]}"${d[2]?' stroke="var(--warn)" stroke-width="3"':''}/>`});
+  const ev=RING.lab.slice().sort((a,b)=>a[1]-b[1]);let prev=-999,bump=0;
+  ev.forEach(([lb,m,col,bad])=>{
+    bump=(m-prev<75)?(bump?0:26):0;prev=m;
+    const [x,y]=pt(m,R),anc0=pt(m,R+sw/2+18+bump),ly=anc0[1],anc=anc0[0]>cx+8?'start':anc0[0]<cx-8?'end':'middle',tw=Math.max(40,lb.length*7.4);
+    let lx=anc0[0];if(anc==='start'&&lx+tw>W-4)lx=W-4-tw;if(anc==='end'&&lx-tw<4)lx=4+tw;
+    o+=`<circle cx="${x}" cy="${y}" r="${sw*.42}" fill="${col}" stroke="${bad?'var(--warn)':'var(--bg)'}" stroke-width="3"/>`;
+    o+=`<text x="${lx}" y="${ly-2}" text-anchor="${anc}" font-size="14" font-weight="600" fill="${bad?'var(--warn)':'var(--ink)'}">${esc(lb)}</text><text x="${lx}" y="${ly+15}" text-anchor="${anc}" font-size="13" fill="var(--mute)">${hm(m)}</text>`;
+  });
+  if(RING.now!=null){const [ix,iy]=pt(RING.now,R*.6),[hx,hy]=pt(RING.now,R+sw/2+6);o+=`<line x1="${ix}" y1="${iy}" x2="${hx}" y2="${hy}" stroke="var(--warn)" stroke-width="3.5" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="6" fill="var(--warn)" stroke="var(--bg)" stroke-width="2"/>`}
+  const aw=(sl-wk+1440)%1440,fs=Math.max(26,R*.3);
+  o+=`<text x="${cx}" y="${cy-fs*.75}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">${esc(S.p.name||'')}</text>`;
+  o+=`<text x="${cx}" y="${cy+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--ink)" style="font-family:'Readex Pro',sans-serif">${RING.center?RING.center[0]:(aw/60).toFixed(aw%60?1:0)}</text>`;
+  o+=`<text x="${cx}" y="${cy+fs*.35+20}" text-anchor="middle" font-size="13" fill="var(--mute)">${esc(RING.center?RING.center[1]:t('awakeH'))}</text>`;
+  ring.innerHTML=o;ring.setAttribute('aria-label',t('ringTitle'));
+}
+const ro=new ResizeObserver(draw);ro.observe(ring);
+
+function render(){
+  document.querySelector('.top').classList.toggle('home',S.tab==='setup');
+  const h=document.documentElement;h.lang=S.lang;h.dir=S.lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $('lang').textContent=t('langBtn');
+  document.querySelectorAll('[data-i=sampleP],[data-i=sample]').forEach(e=>e.style.display=S.fresh?'none':'');$('demoBar').style.display=S.fresh?'none':'';$('reset').parentElement.style.display=S.fresh?'none':'';
+  if(!LIVE.includes(S.tab))S.tab='setup';
+  $('nav').innerHTML=TABS.map(k=>{const on=S.tab===k,lv=LIVE.includes(k);return `<button type="button" ${lv?`data-tab="${k}"`:'disabled'} class="${on?'on':''}"${on?' aria-current="page"':''}>${NAVI[k]?`<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]}</svg>`:''}${t(k)}${lv?'':`<small>${t('soon')}</small>`}</button>`}).join('');
+  document.body.classList.toggle('today',S.tab==='today'||S.tab==='ask');
+  $('askCard').classList.toggle('hide',S.tab!=='ask');
+  $('ringcol').classList.toggle('hide',['play','plate','gut'].includes(S.tab));$('plateSec').classList.toggle('hide',S.tab!=='plate');$('gutSec').classList.toggle('hide',S.tab!=='gut');$('playSec').classList.toggle('hide',S.tab!=='play');
+  $('setupCard').classList.toggle('hide',S.tab!=='setup');$('todayCard').classList.toggle('hide',S.tab!=='today');
+  $('steps').innerHTML=STEPS.map((k,i)=>`<button type="button" data-go="${i}" class="${i===S.step?'on':i<S.step?'done':''}">${t(k)}</button>`).join('');
+  document.querySelectorAll('.step').forEach(e=>e.classList.toggle('on',+e.dataset.s===S.step));
+  document.querySelectorAll('[data-k]').forEach(e=>{const v=get(e.dataset.k);if(e.type==='radio')e.checked=e.value===String(v);else if(e.type==='checkbox')e.checked=!!v;else if(document.activeElement!==e)e.value=v??''});
+  $('back').style.visibility=S.step?'visible':'hidden';
+  $('next').textContent=S.step===4?t('build'):t('next');
+  summary();
+  if(S.tab==='today')renderToday();else if(S.tab==='play')renderPlay();else if(S.tab==='ask')renderAsk();else if(S.tab==='plate')renderPlate();else if(S.tab==='gut')renderGut();else{RING=ringSetup();draw()}
+}
+
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset?.k;if(!k)return;
+  const v=el.type==='checkbox'?el.checked:(el.type==='number'||el.dataset.num!=null)?(el.value===''?'':Number(el.value)):el.value;
+  if(el.type==='radio'&&!el.checked)return;set(k,v);S.ov={};save();
+  summary();RING=ringSetup();draw();
+});
+document.addEventListener('change',e=>{
+  const mk=e.target.dataset&&e.target.dataset.menu;if(mk){S.menu=S.menu||{days:{}};if(mk==='pr'||mk==='ca')S.menu[mk]=e.target.value;else{S.menu.days=S.menu.days||{};(S.menu.days[S.day]??={})[mk]=e.target.value}save();renderPlate();return}
+  const gk=e.target.dataset&&e.target.dataset.gi;if(gk){giDay()[gk]=e.target.checked?1:0;save();renderGut();return}const id=e.target.dataset?.ov;if(!id||!e.target.value)return;S.ov[id]=rel(e.target.value);save();renderToday()});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'),tb=e.target.closest('[data-tab]'),fx=e.target.closest('[data-fix]');
+  if(g){S.step=+g.dataset.go;save();render()}
+  else if(tb){S.tab=tb.dataset.tab;save();render();window.scrollTo({top:0})}
+  else if(fx){S.ov[fx.dataset.fix]=+fx.dataset.r;save();renderToday()}
+  else if(e.target.closest('#seeFix')){S.mode='after';save();renderToday()}
+  else if(e.target.closest('#restore')){S.ov={};save();renderToday()}
+  else if(e.target.closest('[data-tick]'))tick(e.target.closest('[data-tick]').dataset.tick);
+  else if(e.target.closest('[data-day]')){S.day=+e.target.closest('[data-day]').dataset.day;S.tab='today';S.mode='after';save();render();window.scrollTo({top:0})}
+  else if(e.target.closest('[data-qo]')){const Q=quiz(),x=Q[S.qz.i],j=+e.target.closest('[data-qo]').dataset.qo;if(x&&!S.qz.ans[x.id]){const before=earned();S.qz.ans[x.id]=[j,x.o[j].ok];const sc=Q.filter(y=>S.qz.ans[y.id]?.[1]).length;S.qz.best=Math.max(S.qz.best||0,sc);save();renderPlay();const nb=earned().filter(k=>!before.includes(k));if(nb.length)toast(t('toastBadge').replace('{b}',t(nb[0])))}}
+  else if(e.target.closest('#qnext')){S.qz.i++;save();renderQuiz();$('quiz').scrollIntoView({block:'nearest'})}
+  else if(e.target.closest('#qretry')){S.qz.i=0;S.qz.ans={};save();renderQuiz()}
+  else if(e.target.closest('[data-fresh]')){const bt=e.target.closest('[data-fresh]');if(freshArm!==bt){freshArm=bt;bt.textContent=t('freshSure');bt.classList.add('arm');setTimeout(()=>{if(freshArm===bt){freshArm=null;bt.classList.remove('arm');bt.textContent=t(bt.dataset.i)}},4000);return}freshArm=null;bt.classList.remove('arm');fullReset()}
+  else if(e.target.closest('[data-pday]')){S.day=Math.min(DUR(),Math.max(1,S.day+(+e.target.closest('[data-pday]').dataset.pday)));save();render()}
+  else if(e.target.closest('[data-swap]')){const [sl,id]=e.target.closest('[data-swap]').dataset.swap.split(':');S.menu=S.menu||{days:{}};if(sl==='ca')S.menu.ca=id;else{S.menu.days=S.menu.days||{};(S.menu.days[S.day]??={})[sl]=id}save();renderPlate()}
+  else if(e.target.closest('[data-hb]')){const g=giDay();g.hb=Math.min(9,Math.max(0,(+g.hb||0)+(+e.target.closest('[data-hb]').dataset.hb)));save();renderGut()}
+  else if(e.target.closest('[data-tr]')){const g=giDay(),k=e.target.closest('[data-tr]').dataset.tr;g.tr=g.tr||[];g.tr=g.tr.includes(k)?g.tr.filter(x=>x!==k):g.tr.concat(k);save();renderGut()}
+  else if(e.target.closest('[data-se]')){const g=giDay(),k=e.target.closest('[data-se]').dataset.se;g.se=g.se||[];g.se=g.se.includes(k)?g.se.filter(x=>x!==k):g.se.concat(k);save();renderGut()}
+  else if(e.target.closest('[data-flm]')){const k=e.target.closest('[data-flm]').dataset.flm;flChange(()=>{const F=foodDay();F[k]=F[k]?0:1})}
+  else if(e.target.closest('[data-fla]')){const k=e.target.closest('[data-fla]').dataset.fla;flChange(()=>{const F=foodDay();F.x=F.x||{};F.x[k]=(F.x[k]||0)+1})}
+  else if(e.target.closest('[data-fls]')){const k=e.target.closest('[data-fls]').dataset.fls;flChange(()=>{const F=foodDay();F.x=F.x||{};F.x[k]=Math.max(0,(F.x[k]||0)-1)})}
+  else if(e.target.closest('[data-qc]')){const b=e.target.closest('[data-qc]'),i=+b.dataset.qc;flip(b,()=>{QOPEN.has(i)?QOPEN.delete(i):QOPEN.add(i);LASTFLIP='q'+i;renderQCards();const n=document.querySelector(`[data-qc="${i}"]`);if(n)n.focus({preventScroll:true})})}
+  else if(e.target.closest('[data-sc]')){const b=e.target.closest('[data-sc]'),k=b.dataset.sc,card=b.closest('.sc')||b;flip(card,()=>{SEOPEN.has(k)?SEOPEN.delete(k):SEOPEN.add(k);LASTFLIP='s'+k;renderGut();LASTFLIP='';const n=document.querySelector(`[data-sc="${k}"]`);if(n)n.focus({preventScroll:true})})}
+});
+$('mB').addEventListener('click',()=>{S.mode='before';save();renderToday()});
+$('mA').addEventListener('click',()=>{S.mode='after';save();renderToday()});
+$('dprev').addEventListener('click',()=>{S.day--;save();renderToday()});
+$('dnext').addEventListener('click',()=>{S.day++;save();renderToday()});
+$('next').addEventListener('click',()=>{if(S.step<4){S.step++;save();render();$('steps').scrollIntoView({block:'nearest'})}else{S.tab='today';S.mode='after';save();render();window.scrollTo({top:0})}});
+$('back').addEventListener('click',()=>{if(S.step>0)S.step--;save();render()});
+$('reset').addEventListener('click',()=>{S=demo(S.lang);save();render()});
+let freshArm=null;
+function fullReset(){
+  const n=new Date();
+  S.log={};S.qz={i:0,ans:{},best:0};S.gi={};S.food={};S.menu={pr:null,ca:null,days:{}};S.ov={};S.day=1;S.simT='';S.mode='after';
+  S.fresh=1;{const cd=calDiff();if(cd!=null)S.day=Math.min(DUR(),Math.max(1,cd+1))}save();render();toast(t('freshDone'));
+}
+$('lang').addEventListener('click',()=>{const l=S.lang==='ar'?'en':'ar';if(S.p.name===T[S.lang].demoName)S.p.name=T[l].demoName;S.lang=l;save();render()});
+
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.p&&d.d){S=d;fill()}if(S.fresh){const cd=calDiff();if(cd!=null)S.day=Math.min(DUR(),Math.max(1,cd+1))}render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
